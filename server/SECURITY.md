@@ -41,15 +41,15 @@ watch this repository's security advisories and apply the fix to each project by
 |---|---|---|
 | Forged or tampered tokens | Tokens are verified with go-sdk `auth` against identity's JWKS: signature, issuer, audience and expiry. Every route needs a token unless `auth.rules` lists it as public | `config/config.yaml` `auth`, `internal/app/middleware.go` |
 | Running in production with auth off | With auth off every caller is a fixed dev admin. The config refuses to start in `production` that way | `internal/app/config.go`, `internal/app/middleware.go` |
-| Missing permission checks | Every module route checks a permission with go-sdk `authz`. Permissions come from identity's role map, fetched with a service token and cached | `internal/module/note/module.go`, `internal/app/service_token.go` |
+| Missing permission checks | Every `/v1` route but `/v1/internal` needs `empire:manage`, checked once on the owner group with go-sdk `authz`. Permissions come from the token (`AUTHZ_SOURCE=token`) | `internal/app/routes.go` |
 | Reading another tenant's or user's data | The tenant comes only from the token's tenant claim and the owner from its subject. A missing tenant is a 401, not "all tenants". Reading other owners' rows needs the `:any` permission | `internal/platform/scope` |
 | Lost updates | Editable rows carry a `version`. `PATCH` and `DELETE` need `If-Match`, and a stale version returns 409 | `internal/platform/httpx/ifmatch.go` |
 | Oversized or malformed requests | Request bodies are capped at 1 MiB and decoded strictly (unknown fields are refused) | `internal/app/middleware.go`, `internal/platform/httpx` |
 | Unvalidated list queries | Sort and filter fields are allow-listed per endpoint | `internal/platform/listquery` |
 | Cross-origin requests from other sites | CORS answers only the configured origins | `internal/app/middleware.go` |
-| Service-to-service API exposed publicly | Caddy and the Helm ingress answer 404 for `/v1/internal` | `deploy/compose/Caddyfile`, `deploy/helm/service/templates/ingress.yaml` |
-| Database reachable from outside | In Compose, Postgres listens on `127.0.0.1` only | `deploy/compose/docker-compose.yaml` |
-| Container breakout | Pods run as non-root with a read-only root filesystem and no privilege escalation | `deploy/helm/service/templates/_helpers.tpl` |
+| Service-to-service API exposed publicly | Caddy answers 404 for `/v1/internal` | `../deploy/Caddyfile` |
+| Database reachable from outside | In Compose, Postgres listens on `127.0.0.1` only | `../deploy/compose.yaml` |
+| Container breakout | Containers run as non-root with a read-only root filesystem, all capabilities dropped and no privilege escalation | `../deploy/compose.yaml` |
 | Secrets leaking into logs | Tokens, passwords and request and response bodies are never logged | [AGENTS.md](AGENTS.md) |
 | Values leaking into traces | SQL spans record the statement text but never its arguments, so values are always bound as `$n` arguments. Span names use route patterns, never raw paths or ids | `internal/platform/database/driver.go`, [docs/PATTERNS.md](docs/PATTERNS.md#tracing) |
 | Vulnerable dependencies | `govulncheck` runs in CI (`make check`). Renovate keeps dependencies current | `Makefile`, `renovate.json` |

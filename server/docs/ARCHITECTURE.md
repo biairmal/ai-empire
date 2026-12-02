@@ -70,7 +70,7 @@ One image and one binary (`cmd/server`) run as three processes:
 | Process | Command | Runs | Scaling |
 |---|---|---|---|
 | API | `serve` | The HTTP API | Stateless. 2 or more replicas (`API_REPLICAS` on Compose, HPA on Helm) |
-| Worker | `worker` | The outbox dispatcher and the cleanup job | 1 is enough, and more are safe (rows are claimed with `SKIP LOCKED`) |
+| Scheduler | `scheduler` | The outbox dispatcher and the cleanup job | 1 is enough, and more are safe (rows are claimed with `SKIP LOCKED`) |
 | Migrate | `migrate up` | Applies the embedded migrations, then exits | Once per release, before the new API starts |
 
 - **Postgres is the one hard dependency.** `/readyz` fails when the leader database is unhealthy.
@@ -82,7 +82,7 @@ One image and one binary (`cmd/server`) run as three processes:
 
 | | Kubernetes (Helm) | Single VPS (Compose) |
 |---|---|---|
-| Files | [deploy/helm/service](../deploy/helm/service) | [deploy/compose](../deploy/compose) |
+| Files | none (AI Empire runs Compose only) | [deploy/compose.yaml](../../deploy/compose.yaml) |
 | Migrations | `pre-install` / `pre-upgrade` hook Job | `migrate` service, run by `deploy.sh` |
 | Edge | Ingress or OpenShift Route, `/v1/internal` denied | Caddy (automatic TLS), `/v1/internal` answers 404 |
 | Pods | Non-root, read-only root filesystem, OpenShift `restricted-v2` compatible | — |
@@ -210,9 +210,9 @@ Each pattern solves one recurring problem. [PATTERNS.md](PATTERNS.md) has the co
 |---|---|
 | How is the service wired? | [internal/app/app.go](../internal/app/app.go), [internal/app/module.go](../internal/app/module.go) |
 | Which routes need which token? | [config/config.yaml](../config/config.yaml) `auth.rules`, [internal/app/routes.go](../internal/app/routes.go) |
-| What does a complete module look like? | [internal/module/note](../internal/module/note) |
+| What does a complete module look like? | [`note` in go-service-template](https://github.com/biairmal/go-service-template/tree/16094fa0d567d8ed140ecb80779be97ff77274f1/internal/module/note) |
 | How do tenant and owner filters work? | [internal/platform/scope](../internal/platform/scope/scope.go) |
 | How does it talk to identity? | [internal/app/service_token.go](../internal/app/service_token.go) |
-| What runs in the background? | [internal/app/worker.go](../internal/app/worker.go) |
+| What runs in the background? | [internal/app/scheduler.go](../internal/app/scheduler.go) |
 | What does an endpoint accept and return? | Swagger UI at `/swagger/index.html`, or [api/swagger](../api/swagger) |
 | How do I operate it? | [docs/runbooks](runbooks) |

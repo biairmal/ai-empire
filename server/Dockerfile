@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Multi-stage build: one image runs serve, worker and migrate.
+# Multi-stage build: one image runs serve, scheduler and migrate.
 
 FROM golang:1.26 AS builder
 WORKDIR /src

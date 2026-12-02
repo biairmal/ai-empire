@@ -1,6 +1,6 @@
 # go-identity's config/config.yaml for the AI Empire stack, mounted over the
 # identity image's own copy. It is identity's defaults (at the commit pinned in
-# deploy/compose.yaml) plus four edits, each marked "empire:":
+# deploy/compose.yaml) plus these edits, each marked "empire:":
 #   - the empire:manage permission, granted to the admin role;
 #   - roles_and_permissions token claims, so the server reads permissions
 #     from the token (AUTHZ_SOURCE=token) and needs no service client;
