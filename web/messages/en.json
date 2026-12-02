@@ -1,0 +1,940 @@
+{
+  "common": {
+    "language": {
+      "label": "Language",
+      "names": {
+        "en": "English",
+        "id": "Bahasa Indonesia"
+      }
+    }
+  },
+  "errors": {
+    "reasons": {
+      "INVALID_CREDENTIALS": "Email or password is incorrect.",
+      "ACCOUNT_LOCKED": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
+      "EMAIL_NOT_VERIFIED": "Verify your email to sign in.",
+      "ACCOUNT_DISABLED": "Your account has been disabled. Contact {supportEmail}.",
+      "TENANT_SUSPENDED": "This tenant is suspended. Contact {supportEmail}.",
+      "RATE_LIMITED": "Too many requests. Try again in {seconds, plural, one {# second} other {# seconds}}.",
+      "PASSWORD_POLICY": "This password does not meet the rules.",
+      "TOKEN_INVALID": "This link has expired or was already used.",
+      "REGISTRATION_CLOSED": "New accounts are not open right now.",
+      "PROVIDER_DISABLED": "Google sign-in did not complete. Try again or use your password.",
+      "OAUTH_STATE_INVALID": "Google sign-in did not complete. Try again or use your password.",
+      "OAUTH_EMAIL_UNVERIFIED": "Google sign-in did not complete. Try again or use your password.",
+      "OAUTH_DOMAIN_NOT_ALLOWED": "Google sign-in did not complete. Try again or use your password.",
+      "PERMISSION_NOT_HELD": "You can’t grant a permission you don’t hold.",
+      "SELF_ESCALATION": "You can’t give yourself more permissions.",
+      "SELF_ACTION": "You can’t do that to your own account.",
+      "LAST_ADMIN": "This tenant needs at least one admin.",
+      "SYSTEM_ROLE": "System role, managed by {appName}. It can’t be edited.",
+      "SUPER_ADMIN_PROTECTED": "The super admin can’t be changed.",
+      "ROLE_IN_USE": "Users have this role. Deleting it removes their access to everything it grants.",
+      "LAST_SIGN_IN_METHOD": "Keep at least one way to sign in.",
+      "VERSION_CONFLICT": "Someone else changed this. Reload to see their version.",
+      "DUPLICATE": "That name is already taken.",
+      "ALREADY_MEMBER": "This person is already a member.",
+      "NOT_A_MEMBER": "You are no longer a member of that tenant.",
+      "PASSWORD_CHANGE_REQUIRED": "Sign in again to set a new password.",
+      "REFRESH_REUSED": "You were signed out to keep your account safe. Sign in to continue.",
+      "REFRESH_EXPIRED": "Your session ended. Sign in to continue.",
+      "TENANT_REQUIRED": "Enter your workspace, then continue with Google.",
+      "SESSION_ENDED": "Your session ended. Sign in to continue.",
+      "CSRF_FAILED": "The request was blocked. Reload the page and try again.",
+      "NOT_ALLOWED": "That action is not available.",
+      "UPSTREAM_UNAVAILABLE": "Something went wrong. Try again."
+    },
+    "generic": {
+      "forbidden": "You don’t have permission to do that.",
+      "unavailable": "Something went wrong. Try again.",
+      "unexpected": "Something went wrong. Try again."
+    },
+    "requestId": "Request ID {requestId}"
+  },
+  "nav": {
+    "label": "Main",
+    "groups": {
+      "admin": "Admin",
+      "platform": "Platform"
+    },
+    "items": {
+      "board": "Board",
+      "users": "Users",
+      "roles": "Roles",
+      "audit": "Audit log",
+      "tenants": "Tenants",
+      "roleTemplates": "Role templates"
+    }
+  },
+  "shell": {
+    "skipToContent": "Skip to content",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "menuTitle": "Menu",
+    "tenantSwitcher": {
+      "open": "Switch tenant",
+      "label": "Your tenants"
+    },
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar"
+  },
+  "userMenu": {
+    "open": "Open account menu",
+    "account": "Account",
+    "security": "Security",
+    "theme": "Theme",
+    "themes": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "signOut": "Sign out"
+  },
+  "board": {
+    "title": "Board",
+    "description": "Every task, by where it stands.",
+    "columns": {
+      "backlog": "Backlog",
+      "queued": "Queued",
+      "in_progress": "In progress",
+      "waiting_for_you": "Waiting for you",
+      "done": "Done"
+    },
+    "empty": "No tasks",
+    "loadError": "Couldn't load the board."
+  },
+  "account": {
+    "title": "Account",
+    "body": "Your name and how you sign in.",
+    "profile": {
+      "title": "Profile",
+      "name": "Display name",
+      "nameRequired": "Enter a name.",
+      "nameTooLong": "Use no more than {max} characters.",
+      "email": "Email",
+      "verified": "Verified",
+      "unverified": "Not verified",
+      "emailHint": "Your email can’t be changed here.",
+      "save": "Save profile",
+      "saved": "Profile saved"
+    },
+    "password": {
+      "title": "Password",
+      "body": "Changing your password signs you out on every other device.",
+      "setTitle": "Set a password",
+      "setBody": "You sign in with Google. A password gives you a second way in.",
+      "current": "Current password",
+      "currentRequired": "Enter your current password.",
+      "currentWrong": "That isn’t your current password.",
+      "new": "New password",
+      "submit": "Change password",
+      "setSubmit": "Set password",
+      "changed": "Password changed",
+      "set": "Password set",
+      "otherDevices": "Other devices were signed out."
+    },
+    "security": {
+      "title": "Security",
+      "body": "Where you’re signed in, and the ways you can sign in."
+    },
+    "sessions": {
+      "title": "Sessions",
+      "body": "Devices signed in to your account.",
+      "loadFailed": "Couldn’t load your sessions.",
+      "deviceOn": "{browser} on {os}",
+      "unknownDevice": "Unknown device",
+      "current": "Current session",
+      "lastUsed": "Last used {when}",
+      "revoke": "Revoke",
+      "revokeLabel": "Revoke the session on {device}",
+      "revoked": "{device} was signed out.",
+      "signOutHere": "Sign out"
+    },
+    "methods": {
+      "title": "Sign-in methods",
+      "body": "Keep at least one way to sign in.",
+      "password": "Password",
+      "passwordSet": "Set",
+      "passwordNotSet": "Not set",
+      "changePassword": "Change",
+      "setPassword": "Set a password",
+      "google": "Google",
+      "googleLinked": "Linked",
+      "googleNotLinked": "Not linked",
+      "link": "Link Google",
+      "linked": "Google linked",
+      "linkFailed": "Google wasn’t linked.",
+      "unlink": "Unlink",
+      "unlinkTitle": "Unlink Google?",
+      "unlinkBody": "You won’t be able to sign in with Google. Your password still works.",
+      "unlinked": "Google unlinked",
+      "lastMethod": "Keep at least one way to sign in.",
+      "setPasswordFirst": "Set a password first"
+    },
+    "everywhere": {
+      "title": "Sign out everywhere",
+      "body": "Ends every session, including this one.",
+      "action": "Sign out everywhere",
+      "confirmTitle": "Sign out everywhere?",
+      "confirmBody": "{count, plural, =0 {You’re signed in only here. This signs you out on this device.} one {This ends # other session and signs you out on this device.} other {This ends # other sessions and signs you out on this device.}}",
+      "confirmBodyUnknown": "This ends every session and signs you out on this device."
+    }
+  },
+  "adminUsers": {
+    "title": "Users",
+    "body": "Everyone with access to this workspace, and the invites still open.",
+    "table": {
+      "caption": "Users",
+      "total": "{count, plural, one {# user} other {# users}}",
+      "name": "Name",
+      "roles": "Roles",
+      "status": "Status",
+      "lastSignIn": "Last sign-in",
+      "lastSignInShort": "Signed in {when}",
+      "added": "Added",
+      "never": "Never",
+      "unnamed": "No name",
+      "noRoles": "No roles",
+      "moreRoles": "+{count}",
+      "loadFailed": "Couldn’t load users.",
+      "empty": "No users yet",
+      "emptyBody": "Invite people to give them access.",
+      "noMatch": "No users match these filters",
+      "noMatchBody": "Search matches a name, or an email typed in full.",
+      "clearFilters": "Clear filters"
+    },
+    "filters": {
+      "membership": "Membership",
+      "tabs": {
+        "all": "All",
+        "active": "Active",
+        "invited": "Invited",
+        "disabled": "Disabled"
+      },
+      "search": "Search by name or exact email",
+      "status": "Account status",
+      "anyStatus": "Any account status",
+      "statuses": {
+        "pending": "Email not verified",
+        "active": "Account active",
+        "disabled": "Account disabled"
+      },
+      "role": "Role",
+      "anyRole": "Any role",
+      "clear": "Clear filters"
+    },
+    "status": {
+      "accountDisabled": "Account disabled",
+      "invited": "Invited",
+      "disabled": "Disabled",
+      "removed": "Removed",
+      "unverified": "Not verified",
+      "active": "Active"
+    },
+    "roles": {
+      "none": "There are no roles yet. Create one under Roles first."
+    },
+    "invite": {
+      "open": "Invite user",
+      "title": "Invite a user",
+      "body": "They get an email with a link to join. The link works for 7 days.",
+      "email": "Email",
+      "emailRequired": "Enter an email address.",
+      "emailInvalid": "Enter an email address like name@example.com.",
+      "name": "Name",
+      "nameTooLong": "Use {max} characters or fewer.",
+      "roles": "Roles",
+      "rolesRequired": "Choose at least one role.",
+      "rolesLoading": "Loading roles",
+      "rolesFailed": "Couldn’t load roles.",
+      "rolesForbidden": "Choosing roles needs permission to manage roles. Ask an admin who has it to send this invite.",
+      "alreadyMember": "This person is already a member.",
+      "cancel": "Cancel",
+      "submit": "Send invitation",
+      "sent": "Invite sent to {email}",
+      "resend": "Resend",
+      "resent": "Invite sent to {email} again"
+    },
+    "detail": {
+      "title": "User",
+      "breadcrumb": "Breadcrumb",
+      "users": "Users",
+      "loadFailed": "Couldn’t load this user.",
+      "notFound": "This user isn’t in this workspace",
+      "notFoundBody": "They may have been removed, or the link is wrong.",
+      "backToUsers": "Back to users",
+      "selfRoles": "This is your account. Another admin has to change your roles.",
+      "selfActions": "This is your account. You can’t disable or remove yourself here.",
+      "profile": {
+        "title": "Profile",
+        "name": "Name",
+        "noName": "No name",
+        "email": "Email",
+        "account": "Account",
+        "accountStatus": {
+          "pending": "Email not verified",
+          "active": "Active",
+          "disabled": "Disabled everywhere"
+        },
+        "methods": "Sign-in methods",
+        "password": "Password",
+        "google": "Google",
+        "noMethods": "None yet (invite not accepted)"
+      },
+      "membership": {
+        "title": "Membership",
+        "status": "Status",
+        "added": "Added",
+        "lastSignIn": "Last sign-in",
+        "never": "Never"
+      },
+      "roles": {
+        "title": "Roles",
+        "edit": "Edit roles",
+        "legend": "Roles in this workspace",
+        "none": "No roles. This person can sign in but do nothing yet.",
+        "loading": "Loading roles",
+        "loadFailed": "Couldn’t load roles.",
+        "notHeld": "Grants a permission you don’t hold, so you can’t assign it.",
+        "needsRolesManage": "Changing roles needs permission to manage roles.",
+        "save": "Save roles",
+        "cancel": "Cancel",
+        "saved": "Roles updated. {name} sees the change within 15 minutes.",
+        "revokeNow": "Revoke sessions now",
+        "revoked": "{name} was signed out everywhere.",
+        "ruleTitle": "Roles weren’t saved"
+      },
+      "actions": {
+        "title": "Danger zone",
+        "disable": {
+          "label": "Disable",
+          "consequence": "Blocks sign-in to this workspace and ends their sessions here.",
+          "confirmTitle": "Disable {name}?",
+          "confirmBody": "They lose access to this workspace at once. Their roles and history stay, and you can enable them again.",
+          "done": "{name} was disabled."
+        },
+        "enable": {
+          "label": "Enable",
+          "consequence": "Lets them sign in to this workspace again.",
+          "confirmTitle": "Enable {name}?",
+          "confirmBody": "They can sign in again with the roles they had.",
+          "done": "{name} was enabled."
+        },
+        "revokeSessions": {
+          "label": "Revoke sessions",
+          "consequence": "Signs them out on every device. Role changes apply at once.",
+          "confirmTitle": "Sign {name} out everywhere?",
+          "confirmBody": "Every session ends now. They can sign in again.",
+          "done": "{name} was signed out everywhere."
+        },
+        "remove": {
+          "label": "Remove from workspace",
+          "consequence": "Takes away membership and roles here. The account stays.",
+          "confirmTitle": "Remove {name} from this workspace?",
+          "confirmBody": "They lose access immediately and their roles here are removed. Their account and audit history stay.",
+          "done": "{name} was removed."
+        }
+      }
+    }
+  },
+  "adminRoles": {
+    "title": "Roles",
+    "body": "What each role can do in this workspace. People get permissions only through their roles.",
+    "table": {
+      "caption": "Roles",
+      "search": "Search roles",
+      "name": "Name",
+      "description": "Description",
+      "users": "Users",
+      "permissions": "Permissions",
+      "usersCount": "{count, plural, one {# user} other {# users}}",
+      "permissionsCount": "{count, plural, one {# permission} other {# permissions}}",
+      "system": "System",
+      "actionsHeader": "Actions",
+      "actions": "Actions for {name}",
+      "edit": "Edit",
+      "view": "View",
+      "delete": "Delete",
+      "loadFailed": "Couldn’t load roles.",
+      "empty": "No roles yet",
+      "emptyBody": "Create a role, then choose what it can do.",
+      "noMatch": "No roles match this search",
+      "clearSearch": "Clear search"
+    },
+    "create": {
+      "open": "Create role",
+      "title": "Create a role",
+      "body": "Name it for what people do, like “Support” or “Billing”. You choose its permissions next.",
+      "name": "Name",
+      "nameHint": "Up to {max} characters.",
+      "nameRequired": "Enter a name.",
+      "nameTooLong": "Use {max} characters or fewer.",
+      "description": "Description",
+      "descriptionTooLong": "Use {max} characters or fewer.",
+      "duplicate": "A role with this name already exists.",
+      "cancel": "Cancel",
+      "submit": "Create role",
+      "created": "Role “{name}” created. Choose what it can do."
+    },
+    "delete": {
+      "title": "Delete the role “{name}”?",
+      "body": "The role and its permissions are deleted. This can’t be undone.",
+      "confirm": "Delete role",
+      "inUseBody": "{count, plural, one {# user has this role. They lose everything it grants.} other {# users have this role. They lose everything it grants.}}",
+      "force": "Delete anyway",
+      "deleted": "Role “{name}” deleted.",
+      "refused": "The role wasn’t deleted",
+      "inUseBodyUnknown": "Users have this role. They lose everything it grants."
+    },
+    "matrix": {
+      "selectGroup": "All {resource} permissions",
+      "groupCount": "{count} of {total} selected"
+    },
+    "editor": {
+      "title": "Role",
+      "newTitle": "New role",
+      "breadcrumb": "Breadcrumb",
+      "roles": "Roles",
+      "details": "Details",
+      "name": "Name",
+      "description": "Description",
+      "optional": " (optional)",
+      "noDescription": "No description",
+      "nameRequired": "Enter a name.",
+      "nameTooLong": "Use {max} characters or fewer.",
+      "duplicate": "A role with this name already exists.",
+      "systemReadOnly": "System role, managed by {appName}. It can’t be edited.",
+      "permissions": "Permissions",
+      "search": "Filter permissions",
+      "hidden": "{count, plural, one {# permission hidden by the filter} other {# permissions hidden by the filter}}",
+      "noCatalog": "There are no permissions in the catalog yet.",
+      "notHeld": "You can’t grant a permission you don’t hold.",
+      "changes": "{added, plural, one {# permission added} other {# permissions added}}, {removed, plural, one {# removed} other {# removed}}",
+      "detailsChanged": "Name or description changed",
+      "cancel": "Discard changes",
+      "save": "Save",
+      "create": "Create role",
+      "saved": "Saved",
+      "created": "Role “{name}” created.",
+      "delete": "Delete role",
+      "ruleTitle": "The role wasn’t saved",
+      "leaveConfirm": "Leave this page? Your changes to this role aren’t saved.",
+      "notFound": "This role doesn’t exist",
+      "backToRoles": "Back to roles",
+      "loadFailed": "Couldn’t load this role.",
+      "catalogFailed": "Couldn’t load the permissions."
+    },
+    "templates": {
+      "title": "Role templates",
+      "body": "The roles every new tenant starts with.",
+      "new": "New template",
+      "caption": "Role templates",
+      "name": "Name",
+      "description": "Description",
+      "permissions": "Permissions",
+      "total": "{count, plural, one {# template} other {# templates}}",
+      "permissionsCount": "{count, plural, one {# permission} other {# permissions}}",
+      "loadFailed": "Couldn’t load the role templates.",
+      "empty": "No role templates yet",
+      "emptyBody": "New tenants start with no roles until you add a template."
+    },
+    "templateEditor": {
+      "title": "Role template",
+      "notice": "Changes apply only to tenants created later. Existing tenants keep their current roles.",
+      "roles": "Role templates",
+      "newTitle": "New role template",
+      "create": "Create template",
+      "created": "Template “{name}” created.",
+      "delete": "Delete template",
+      "deleteTitle": "Delete the “{name}” template?",
+      "deleteBody": "Tenants created from now on won’t get this role. Existing tenants keep their copy.",
+      "deleted": "Template “{name}” deleted.",
+      "duplicate": "A template with this name already exists.",
+      "ruleTitle": "The template wasn’t saved",
+      "leaveConfirm": "Leave this page? Your changes to this template aren’t saved.",
+      "notFound": "This template doesn’t exist",
+      "backToRoles": "Back to role templates",
+      "loadFailed": "Couldn’t load this template."
+    }
+  },
+  "audit": {
+    "title": "Audit log",
+    "body": "Who did what in this workspace, newest first. Times are in your time zone; hover one for UTC.",
+    "filters": {
+      "actor": "By",
+      "actorSearch": "Search for a person",
+      "actorResults": "Matching people",
+      "searching": "Searching…",
+      "noActors": "No one matches",
+      "someone": "Selected person",
+      "clearActor": "Clear the person filter",
+      "action": "Action",
+      "anyAction": "Any action",
+      "actions": {
+        "auth": "Sign-in and passwords",
+        "identity": "Linked accounts",
+        "member": "Memberships",
+        "role": "Roles",
+        "role_template": "Role templates",
+        "session": "Sessions",
+        "superadmin": "Super admin",
+        "tenant": "Workspaces",
+        "user": "Users"
+      },
+      "from": "From",
+      "to": "To",
+      "clear": "Clear filters"
+    },
+    "table": {
+      "caption": "Audit log",
+      "when": "When",
+      "actor": "Who",
+      "action": "What",
+      "target": "On",
+      "details": "Details",
+      "expand": "Show the changes of {action}",
+      "collapse": "Hide the changes of {action}",
+      "anonymous": "Anonymous",
+      "unknownActor": "A former member",
+      "ip": "IP {ip}",
+      "requestId": "Request {id}",
+      "refresh": "Refresh",
+      "updated": "Updated {time}",
+      "loading": "Loading",
+      "loadFailed": "Couldn’t load the audit log.",
+      "empty": "Nothing has happened here yet",
+      "noMatch": "No entries match these filters",
+      "clearFilters": "Clear filters"
+    },
+    "diff": {
+      "caption": "Changes",
+      "field": "Field",
+      "before": "Before",
+      "after": "After",
+      "none": "No details were recorded.",
+      "kinds": {
+        "added": "(added)",
+        "removed": "(removed)",
+        "changed": "(changed)"
+      }
+    },
+    "actions": {
+      "auth_email_verified": "Verified their email",
+      "auth_login": "Signed in",
+      "auth_login_failed": "Failed to sign in",
+      "auth_logout": "Signed out",
+      "auth_logout_all": "Signed out everywhere",
+      "auth_password_change": "Changed their password",
+      "auth_password_reset": "Reset their password",
+      "auth_refresh_reuse": "Reused a sign-in token (session ended)",
+      "auth_register": "Created an account",
+      "auth_tenant_switch": "Switched workspace",
+      "auth_token_refresh": "Refreshed a session",
+      "identity_link": "Linked Google",
+      "identity_unlink": "Unlinked Google",
+      "member_add": "Added a member",
+      "member_remove": "Removed a member",
+      "role_create": "Created a role",
+      "role_delete": "Deleted a role",
+      "role_permissions": "Changed a role’s permissions",
+      "role_update": "Renamed a role",
+      "role_template_create": "Created a role template",
+      "role_template_delete": "Deleted a role template",
+      "role_template_update": "Changed a role template",
+      "session_revoke": "Revoked a session",
+      "session_revoke_all": "Revoked every session",
+      "superadmin_create": "Created the super admin",
+      "superadmin_reset": "Reset the super admin",
+      "superadmin_transfer": "Transferred super admin",
+      "tenant_create": "Created a workspace",
+      "tenant_reactivate": "Reactivated a workspace",
+      "tenant_suspend": "Suspended a workspace",
+      "tenant_update": "Changed a workspace",
+      "user_create": "Created a user",
+      "user_delete": "Deleted a user",
+      "user_disable": "Disabled a user",
+      "user_enable": "Enabled a user",
+      "user_invite": "Invited a user",
+      "user_invite_accepted": "Accepted an invite",
+      "user_roles_assigned": "Changed roles"
+    }
+  },
+  "forbidden": {
+    "title": "You don’t have permission to view this",
+    "body": "Your role doesn’t include access to this page. Ask an admin if you need it.",
+    "home": "Go to home",
+    "signOut": "Sign in as someone else"
+  },
+  "forms": {
+    "requiredMark": " *",
+    "optional": " (optional)",
+    "invalidCount": "{count, plural, one {# field needs attention} other {# fields need attention}}",
+    "password": {
+      "show": "Show password",
+      "rules": {
+        "min": "At least {min} characters",
+        "max": "No more than {max} characters",
+        "common": "Common passwords are not accepted",
+        "met": "(done)",
+        "notMet": "(not yet)"
+      }
+    },
+    "counter": "{length} / {max}",
+    "number": {
+      "increase": "Increase",
+      "decrease": "Decrease"
+    },
+    "picker": {
+      "placeholder": "Select…",
+      "search": "Search…",
+      "empty": "No results",
+      "loading": "Loading…",
+      "loadingMore": "Loading more…",
+      "error": "Couldn’t load options.",
+      "retry": "Retry",
+      "more": "+{count}",
+      "clear": "Clear"
+    },
+    "date": {
+      "placeholder": "Pick a date",
+      "rangePlaceholder": "Pick a date range",
+      "multiPlaceholder": "Pick dates",
+      "count": "{count, plural, one {# date} other {# dates}}",
+      "presets": "Presets",
+      "today": "Today",
+      "last7": "Last 7 days",
+      "last30": "Last 30 days",
+      "thisMonth": "This month",
+      "clear": "Clear"
+    },
+    "upload": {
+      "drop": "Drop files here, or click to choose",
+      "dropOne": "Drop a file here, or click to choose",
+      "dropping": "Drop to upload",
+      "paste": "You can also paste a file.",
+      "maxSize": "Up to {size} each",
+      "maxSizeOne": "Up to {size}",
+      "tooBig": "Larger than {size}",
+      "wrongType": "This type of file isn’t allowed",
+      "tooMany": "Only {max, plural, one {# file} other {# files}} allowed",
+      "failed": "Couldn’t upload",
+      "retry": "Retry {name}",
+      "remove": "Remove {name}",
+      "cancel": "Cancel upload of {name}",
+      "uploading": "Uploading {name}",
+      "files": "Files",
+      "choosePhoto": "Upload photo",
+      "changePhoto": "Change photo",
+      "removePhoto": "Remove photo"
+    }
+  },
+  "dataTable": {
+    "loading": "Loading",
+    "pagination": {
+      "range": "{from}–{to} of {total}",
+      "perPage": "Per page",
+      "previous": "Previous page",
+      "next": "Next page"
+    },
+    "sortPriority": "sort {priority}",
+    "sortHint": "Shift-click a column to add it to the sort",
+    "selectPage": "Select all rows on this page",
+    "selectRow": "Select {name}",
+    "selected": "{count, plural, one {# selected} other {# selected}}",
+    "pageSelected": "All {count, plural, one {# row} other {# rows}} on this page are selected.",
+    "selectAllMatching": "Select all {total, number} matching",
+    "allMatchingSelected": "All {total, number} matching rows are selected.",
+    "clearSelection": "Clear selection",
+    "rowActions": "Actions for {name}"
+  },
+  "filterBar": {
+    "addFilter": "Add filter",
+    "clearFilters": "Clear filters",
+    "apply": "Apply",
+    "remove": "Remove filter {label}",
+    "operator": "Operator",
+    "and": "and",
+    "more": "{first} +{count}",
+    "op": {
+      "eq": "is",
+      "ne": "is not",
+      "like": "contains",
+      "gt": "more than",
+      "gte": "at least",
+      "lt": "less than",
+      "lte": "at most",
+      "in": "is any of",
+      "between": "between"
+    }
+  },
+  "feedback": {
+    "loading": "Loading",
+    "error": {
+      "retry": "Retry"
+    },
+    "conflict": {
+      "message": "Someone else changed this. Reload to see their version.",
+      "reload": "Reload",
+      "copy": "Copy my changes",
+      "copied": "Copied",
+      "copyFailed": "Couldn’t copy. Select and copy your changes by hand."
+    },
+    "confirm": {
+      "cancel": "Cancel",
+      "typeToConfirm": "Type {text} to confirm"
+    },
+    "rule": {
+      "close": "Close"
+    }
+  },
+  "publicFrame": {
+    "support": "Help: {email}",
+    "terms": "Terms",
+    "privacy": "Privacy"
+  },
+  "errorPages": {
+    "notFound": {
+      "title": "We couldn’t find that page",
+      "body": "The link may be old, or the page may have moved.",
+      "home": "Go to home"
+    },
+    "error": {
+      "title": "Something went wrong on our side",
+      "body": "Try again. If it keeps happening, contact {supportEmail} and quote the reference below.",
+      "reference": "Reference {reference}",
+      "copy": "Copy reference",
+      "copied": "Copied",
+      "retry": "Try again",
+      "home": "Go to home"
+    }
+  },
+  "auth": {
+    "common": {
+      "back": "Back to sign in"
+    },
+    "signIn": {
+      "metaTitle": "Sign in",
+      "title": "Sign in to {appName}",
+      "email": "Email",
+      "password": "Password",
+      "forgot": "Forgot password?",
+      "submit": "Sign in",
+      "retryIn": "Try again in {seconds, plural, one {# second} other {# seconds}}",
+      "noAccount": "New here?",
+      "createAccount": "Create an account",
+      "emailInvalid": "Enter an email address, like name@example.com.",
+      "passwordRequired": "Enter your password.",
+      "noMethods": "Signing in isn’t available right now. Contact {supportEmail}.",
+      "blockedTitle": "You can’t sign in right now",
+      "or": "or"
+    },
+    "tenantPicker": {
+      "title": "Choose a workspace",
+      "body": "Your account belongs to more than one workspace. Pick the one to open.",
+      "back": "Use a different account"
+    },
+    "password": {
+      "tooShort": "Use at least {min} characters.",
+      "tooLong": "Use no more than {max} characters.",
+      "policy": "This password is too common. Choose another."
+    },
+    "resend": {
+      "action": "Resend email",
+      "wait": "Resend in {seconds, plural, one {# second} other {# seconds}}",
+      "sent": "If that address needs verifying, we’ve sent a new link."
+    },
+    "signUp": {
+      "metaTitle": "Create an account",
+      "title": "Create your {appName} account",
+      "name": "Name",
+      "email": "Email",
+      "tenant": "Workspace",
+      "tenantHelp": "The workspace ID you were given, like acme.",
+      "password": "Password",
+      "submit": "Create account",
+      "legal": "By creating an account you agree to the terms and privacy policy linked below.",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in",
+      "nameRequired": "Enter your name.",
+      "nameTooLong": "Use no more than 100 characters.",
+      "emailInvalid": "Enter an email address, like name@example.com.",
+      "tenantRequired": "Enter your workspace."
+    },
+    "checkEmail": {
+      "title": "Check your email",
+      "body": "We’ve sent you a link to verify your address. Open it to finish setting up your account.",
+      "bodyWithEmail": "We’ve sent a link to <strong>{email}</strong>. Open it to finish setting up your account.",
+      "wrongAddress": "Wrong address?",
+      "startAgain": "Start again"
+    },
+    "verifyEmail": {
+      "metaTitle": "Verify your email",
+      "working": "Verifying your email",
+      "doneTitle": "Email verified",
+      "doneBody": "Your account is ready. Sign in to continue.",
+      "signIn": "Sign in",
+      "errorTitle": "We couldn’t verify your email",
+      "expiredTitle": "This link has expired or was already used",
+      "expiredBody": "Enter your email and we’ll send a new link.",
+      "email": "Email",
+      "backToSignIn": "Back to sign in"
+    },
+    "notices": {
+      "PASSWORD_RESET": "Password changed. Sign in with your new password."
+    },
+    "forgotPassword": {
+      "title": "Reset your password",
+      "body": "Enter the email you sign in with and we’ll send you a link to choose a new password.",
+      "email": "Email",
+      "submit": "Send reset link",
+      "emailInvalid": "Enter an email address, like name@example.com.",
+      "sentTitle": "Check your email",
+      "sentBody": "If that address has an account, we’ve sent a reset link. It works once and expires soon.",
+      "back": "Back to sign in"
+    },
+    "resetPassword": {
+      "metaTitle": "Choose a new password",
+      "title": "Choose a new password",
+      "password": "New password",
+      "warning": "This signs you out on all your devices.",
+      "submit": "Change password",
+      "expiredTitle": "This link has expired or was already used",
+      "expiredBody": "Ask for a new link and use it within the time it gives.",
+      "newLink": "Send a new link"
+    },
+    "changePassword": {
+      "title": "Choose a new password",
+      "body": "Your administrator asked you to change your password before you continue.",
+      "password": "New password",
+      "submit": "Change password",
+      "signOut": "Sign out"
+    },
+    "google": {
+      "continue": "Continue with Google",
+      "tenant": "Workspace",
+      "tenantHelp": "Enter your workspace ID, like acme, to continue with Google."
+    },
+    "invite": {
+      "metaTitle": "Accept your invitation",
+      "loading": "Opening your invitation",
+      "title": "Join {tenant}",
+      "body": "You’ve been invited as {email}.",
+      "name": "Your name",
+      "nameTooLong": "Use no more than 100 characters.",
+      "password": "Choose a password",
+      "existingAccount": "You already have an account. Accept to add this workspace to it.",
+      "accept": "Accept invitation",
+      "accepted": "Accepted",
+      "signedInAs": "You are signed in as {name}. Sign out to accept this invite for {email}.",
+      "signOutToAccept": "Sign out and continue",
+      "expiredTitle": "This invitation has expired or was already used",
+      "expiredBody": "Ask the person who invited you to send a new one, or contact {supportEmail}.",
+      "errorTitle": "We couldn’t open your invitation",
+      "retry": "Try again",
+      "signedInAsUnnamed": "You are signed in to another account. Sign out to accept this invite for {email}."
+    }
+  },
+  "tenants": {
+    "title": "Tenants",
+    "body": "Create tenants, see which are live, and suspend one when needed.",
+    "status": {
+      "active": "Active",
+      "suspended": "Suspended"
+    },
+    "filters": {
+      "status": "Status",
+      "tabs": {
+        "all": "All",
+        "active": "Active",
+        "suspended": "Suspended"
+      },
+      "search": "Search by name or slug",
+      "clear": "Clear filters"
+    },
+    "table": {
+      "caption": "Tenants",
+      "total": "{count, plural, one {# tenant} other {# tenants}}",
+      "name": "Name",
+      "status": "Status",
+      "members": "Users",
+      "created": "Created",
+      "membersShort": "Users: {members}",
+      "loadFailed": "Couldn’t load tenants.",
+      "empty": "No tenants yet",
+      "emptyBody": "Create a tenant to give a new client their own space.",
+      "noMatch": "No tenants match these filters",
+      "noMatchBody": "Search matches a name or a slug."
+    },
+    "create": {
+      "open": "Create tenant",
+      "title": "Create tenant",
+      "body": "The tenant starts with the current role templates, and its first admin gets an email invitation.",
+      "name": "Name",
+      "nameRequired": "Enter a name.",
+      "nameTooLong": "Use {max} characters or fewer.",
+      "slug": "Slug",
+      "slugHint": "Lowercase letters, digits and hyphens. People type it to sign in to this tenant.",
+      "slugRequired": "Enter a slug.",
+      "slugTooLong": "Use {max} characters or fewer.",
+      "slugInvalid": "Use 2 or more lowercase letters, digits or hyphens, starting with a letter or digit.",
+      "slugTaken": "Another tenant already uses this slug.",
+      "email": "First admin’s email",
+      "emailHint": "They get the admin role in this tenant.",
+      "emailRequired": "Enter an email address.",
+      "emailInvalid": "Enter a valid email address.",
+      "cancel": "Cancel",
+      "submit": "Create tenant",
+      "created": "Tenant created. Invite sent to {email}."
+    },
+    "detail": {
+      "title": "Tenant",
+      "breadcrumb": "Breadcrumb",
+      "tenants": "Tenants",
+      "notFound": "Tenant not found",
+      "notFoundBody": "It may not exist, or the link is wrong.",
+      "backToTenants": "Back to tenants",
+      "loadFailed": "Couldn’t load this tenant.",
+      "current": "You’re working in this tenant now.",
+      "openAsAdmin": "Open as admin",
+      "openSuspended": "Reactivate the tenant to open it.",
+      "facts": {
+        "title": "Details",
+        "slug": "Slug",
+        "status": "Status",
+        "members": "Users",
+        "created": "Created",
+        "unknown": "Not reported"
+      },
+      "rename": {
+        "open": "Rename",
+        "title": "Rename {name}",
+        "body": "Members see the new name the next time a page loads. The slug stays the same.",
+        "name": "Name",
+        "nameRequired": "Enter a name.",
+        "nameTooLong": "Use {max} characters or fewer.",
+        "cancel": "Cancel",
+        "submit": "Save name",
+        "done": "Tenant renamed."
+      },
+      "danger": {
+        "title": "Danger zone",
+        "defaultTenant": "This is the default tenant. It can’t be suspended.",
+        "suspend": {
+          "label": "Suspend tenant",
+          "consequence": "Members can’t sign in until it is reactivated. Anyone signed in loses access within 15 minutes.",
+          "confirmTitle": "Suspend {name}?",
+          "confirmBody": "Members can’t sign in until you reactivate it. Nothing is deleted.",
+          "confirmBodyCount": "{count, plural, one {# user} other {# users}} can’t sign in until you reactivate it. Nothing is deleted.",
+          "done": "{name} is suspended."
+        },
+        "reactivate": {
+          "label": "Reactivate tenant",
+          "consequence": "Members can sign in again.",
+          "confirmTitle": "Reactivate {name}?",
+          "confirmBody": "Members can sign in again right away.",
+          "done": "{name} is active again."
+        }
+      }
+    }
+  }
+}

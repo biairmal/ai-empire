@@ -1,0 +1,236 @@
+# The whole AI Empire stack: Postgres, migrate, identity, api, scheduler,
+# web, Caddy and a daily backup. The same file runs on a laptop and a VPS.
+#
+#   make up        # from the repo root: writes deploy/.env once, then starts this
+#
+# Caddy is the only service reachable from outside, bound to BIND_ADDR: the
+# loopback address locally, the machine's Tailscale address on a VPS, so the
+# app is never on the public internet. It sends /v1/* to api and everything
+# else to web. Postgres is published on loopback only.
+#
+# On the first start of the Postgres volume, initdb/01-bootstrap.sh creates
+# the `app` schema (the server) and the `identity` schema (go-identity).
+name: ai-empire
+
+x-server: &server
+  image: ai-empire-server:local
+  build:
+    context: ../server
+  environment:
+    APP_ENV: ${APP_ENV:-local}
+    SERVICE_NAME: ai-empire
+    LOG_FORMAT: json
+    DB_HOST: postgres
+    DB_PASSWORD: ${DB_PASSWORD:?run make up from the repo root to write deploy/.env}
+    AUTH_ENABLED: "true"
+    AUTH_JWKS_URL: http://identity:8080/.well-known/jwks.json
+    AUTH_ISSUER: identity
+    AUTH_AUDIENCE: api
+    # identity puts permissions in the token (deploy/identity.yaml).
+    AUTHZ_SOURCE: token
+    TENANCY_MODE: single
+    CORS_ORIGINS: https://${DOMAIN:-localhost}
+    TRACING_ENABLED: ${TRACING_ENABLED:-false}
+    OTEL_ENDPOINT: ${OTEL_ENDPOINT:-localhost:4317}
+    DRAIN_DELAY: 0s
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+  stop_grace_period: 30s
+
+# go-identity, built from its public repository at a pinned commit.
+x-identity: &identity
+  image: go-identity:812a367
+  build:
+    context: https://github.com/biairmal/go-identity.git#812a36770ec15d4a82d8d75b9b9fab3bc66253d0
+  environment:
+    APP_ENV: ${APP_ENV:-local}
+    SERVICE_NAME: identity
+    LOG_FORMAT: json
+    DB_HOST: postgres
+    DB_USER: identity
+    DB_PASSWORD: ${IDENTITY_DB_PASSWORD:?run make up from the repo root to write deploy/.env}
+    AUTH_ENABLED: "true"
+    AUTH_JWKS_URL: http://localhost:8080/.well-known/jwks.json
+    IDENTITY_PUBLIC_URL: https://${DOMAIN:-localhost}
+    FRONTEND_URL: https://${DOMAIN:-localhost}
+    CORS_ORIGINS: ""
+    TRUST_PROXY: "true"
+    EMAIL_ENCRYPTION_KEY: ${EMAIL_ENCRYPTION_KEY:?run make up from the repo root to write deploy/.env}
+    EMAIL_BLIND_INDEX_KEY: ${EMAIL_BLIND_INDEX_KEY:?run make up from the repo root to write deploy/.env}
+    # The owner: created on identity's first start, must change the password
+    # at the first sign-in.
+    SUPER_ADMIN_EMAIL: ${OWNER_EMAIL:?run make up from the repo root to write deploy/.env}
+    SUPER_ADMIN_PASSWORD: ${OWNER_PASSWORD:?run make up from the repo root to write deploy/.env}
+    SIGNING_KEYS_DIR: /etc/identity/keys
+    TRACING_ENABLED: ${TRACING_ENABLED:-false}
+    OTEL_ENDPOINT: ${OTEL_ENDPOINT:-localhost:4317}
+    DRAIN_DELAY: 0s
+  volumes:
+    - ./identity.yaml:/app/config/config.yaml:ro
+    - identity_keys:/etc/identity/keys:ro
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make up from the repo root to write deploy/.env}
+      APP_DB_PASSWORD: ${DB_PASSWORD:?run make up from the repo root to write deploy/.env}
+      IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:?run make up from the repo root to write deploy/.env}
+    ports:
+      # Loopback only: `make run` in server/ and psql reach it from the host.
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+      - ../server/deploy/sql:/bootstrap:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d app"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    <<: *server
+    command: ["migrate", "up"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *server
+    command: ["serve"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      identity:
+        condition: service_started
+
+  scheduler:
+    <<: *server
+    command: ["scheduler"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  # One signing key for identity, written into its volume on the first start.
+  identity-keys:
+    image: alpine/openssl:3.5.4
+    restart: "no"
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        set -e
+        if [ -f /keys/keys.yaml ]; then exit 0; fi
+        kid="$$(date +%Y-%m)-empire"
+        openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "/keys/$$kid.pem"
+        printf 'active: %s\nnext: []\nretiring: []\n' "$$kid" > /keys/keys.yaml
+        # identity runs as uid 65532; only it mounts this volume.
+        chmod 644 "/keys/$$kid.pem"
+    volumes:
+      - identity_keys:/keys
+
+  identity-migrate:
+    <<: *identity
+    command: ["migrate", "up"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      identity-keys:
+        condition: service_completed_successfully
+
+  identity:
+    <<: *identity
+    command: ["serve"]
+    depends_on:
+      identity-migrate:
+        condition: service_completed_successfully
+
+  identity-worker:
+    <<: *identity
+    command: ["worker"]
+    depends_on:
+      identity-migrate:
+        condition: service_completed_successfully
+
+  web:
+    image: ai-empire-web:local
+    build:
+      context: ../web
+    environment:
+      APP_URL: https://${DOMAIN:-localhost}
+      IDENTITY_INTERNAL_URL: http://identity:8080
+      # Required by web-starter; only Google sign-in uses it, which is off.
+      IDENTITY_PUBLIC_URL: https://${DOMAIN:-localhost}
+      EMPIRE_INTERNAL_URL: http://api:8080
+      SESSION_SECRET: ${SESSION_SECRET:?run make up from the repo root to write deploy/.env}
+      SESSION_COOKIE_PREFIX: empire
+      TRUSTED_PROXY_HOPS: "1"
+      LOG_LEVEL: info
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      - identity
+      - api
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:80:80"
+      - "${BIND_ADDR:-127.0.0.1}:443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - web
+      - api
+
+  # Daily pg_dump of the whole database (server and identity schemas) into the
+  # `backups` volume, kept BACKUP_KEEP_DAYS days.
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:?run make up from the repo root to write deploy/.env}
+      PGDATABASE: app
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        while true; do
+          pg_dump -Fc -f "/backups/app-$$(date +%Y%m%d-%H%M%S).dump"
+          find /backups -name '*.dump' -mtime "+$$BACKUP_KEEP_DAYS" -delete
+          sleep 86400
+        done
+    volumes:
+      - backups:/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  identity_keys:
+  caddy_data:
+  backups:

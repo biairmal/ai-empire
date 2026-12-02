@@ -1,0 +1,940 @@
+{
+  "common": {
+    "language": {
+      "label": "Bahasa",
+      "names": {
+        "en": "English",
+        "id": "Bahasa Indonesia"
+      }
+    }
+  },
+  "errors": {
+    "reasons": {
+      "INVALID_CREDENTIALS": "Email atau kata sandi salah.",
+      "ACCOUNT_LOCKED": "Terlalu banyak percobaan. Coba lagi dalam {minutes, plural, other {# menit}}.",
+      "EMAIL_NOT_VERIFIED": "Verifikasi email Anda untuk masuk.",
+      "ACCOUNT_DISABLED": "Akun Anda telah dinonaktifkan. Hubungi {supportEmail}.",
+      "TENANT_SUSPENDED": "Tenant ini ditangguhkan. Hubungi {supportEmail}.",
+      "RATE_LIMITED": "Terlalu banyak permintaan. Coba lagi dalam {seconds, plural, other {# detik}}.",
+      "PASSWORD_POLICY": "Kata sandi ini tidak memenuhi aturan.",
+      "TOKEN_INVALID": "Tautan ini sudah kedaluwarsa atau sudah digunakan.",
+      "REGISTRATION_CLOSED": "Pendaftaran akun baru sedang ditutup.",
+      "PROVIDER_DISABLED": "Masuk dengan Google tidak selesai. Coba lagi atau gunakan kata sandi Anda.",
+      "OAUTH_STATE_INVALID": "Masuk dengan Google tidak selesai. Coba lagi atau gunakan kata sandi Anda.",
+      "OAUTH_EMAIL_UNVERIFIED": "Masuk dengan Google tidak selesai. Coba lagi atau gunakan kata sandi Anda.",
+      "OAUTH_DOMAIN_NOT_ALLOWED": "Masuk dengan Google tidak selesai. Coba lagi atau gunakan kata sandi Anda.",
+      "PERMISSION_NOT_HELD": "Anda tidak dapat memberikan izin yang tidak Anda miliki.",
+      "SELF_ESCALATION": "Anda tidak dapat menambah izin untuk diri sendiri.",
+      "SELF_ACTION": "Anda tidak dapat melakukan itu pada akun Anda sendiri.",
+      "LAST_ADMIN": "Tenant ini membutuhkan setidaknya satu admin.",
+      "SYSTEM_ROLE": "Peran sistem, dikelola oleh {appName}. Tidak dapat diubah.",
+      "SUPER_ADMIN_PROTECTED": "Super admin tidak dapat diubah.",
+      "ROLE_IN_USE": "Ada pengguna dengan peran ini. Menghapusnya akan mencabut semua akses yang diberikan peran ini.",
+      "LAST_SIGN_IN_METHOD": "Simpan setidaknya satu cara untuk masuk.",
+      "VERSION_CONFLICT": "Orang lain telah mengubah data ini. Muat ulang untuk melihat versinya.",
+      "DUPLICATE": "Nama itu sudah dipakai.",
+      "ALREADY_MEMBER": "Orang ini sudah menjadi anggota.",
+      "NOT_A_MEMBER": "Anda bukan lagi anggota tenant tersebut.",
+      "PASSWORD_CHANGE_REQUIRED": "Masuk lagi untuk membuat kata sandi baru.",
+      "REFRESH_REUSED": "Anda dikeluarkan demi keamanan akun Anda. Masuk untuk melanjutkan.",
+      "REFRESH_EXPIRED": "Sesi Anda telah berakhir. Masuk untuk melanjutkan.",
+      "TENANT_REQUIRED": "Masukkan ruang kerja Anda, lalu lanjutkan dengan Google.",
+      "SESSION_ENDED": "Sesi Anda telah berakhir. Masuk untuk melanjutkan.",
+      "CSRF_FAILED": "Permintaan diblokir. Muat ulang halaman dan coba lagi.",
+      "NOT_ALLOWED": "Tindakan itu tidak tersedia.",
+      "UPSTREAM_UNAVAILABLE": "Terjadi kesalahan. Coba lagi."
+    },
+    "generic": {
+      "forbidden": "Anda tidak memiliki izin untuk melakukan itu.",
+      "unavailable": "Terjadi kesalahan. Coba lagi.",
+      "unexpected": "Terjadi kesalahan. Coba lagi."
+    },
+    "requestId": "ID permintaan {requestId}"
+  },
+  "nav": {
+    "label": "Utama",
+    "groups": {
+      "admin": "Admin",
+      "platform": "Platform"
+    },
+    "items": {
+      "board": "Papan",
+      "users": "Pengguna",
+      "roles": "Peran",
+      "audit": "Log audit",
+      "tenants": "Tenant",
+      "roleTemplates": "Templat peran"
+    }
+  },
+  "shell": {
+    "skipToContent": "Lewati ke konten",
+    "openMenu": "Buka menu",
+    "closeMenu": "Tutup menu",
+    "menuTitle": "Menu",
+    "tenantSwitcher": {
+      "open": "Ganti tenant",
+      "label": "Tenant Anda"
+    },
+    "collapseSidebar": "Ciutkan bilah sisi",
+    "expandSidebar": "Lebarkan bilah sisi"
+  },
+  "userMenu": {
+    "open": "Buka menu akun",
+    "account": "Akun",
+    "security": "Keamanan",
+    "theme": "Tema",
+    "themes": {
+      "light": "Terang",
+      "dark": "Gelap",
+      "system": "Sistem"
+    },
+    "signOut": "Keluar"
+  },
+  "board": {
+    "title": "Papan",
+    "description": "Semua tugas, menurut posisinya.",
+    "columns": {
+      "backlog": "Backlog",
+      "queued": "Antre",
+      "in_progress": "Dikerjakan",
+      "waiting_for_you": "Menunggu Anda",
+      "done": "Selesai"
+    },
+    "empty": "Tidak ada tugas",
+    "loadError": "Papan gagal dimuat."
+  },
+  "account": {
+    "title": "Akun",
+    "body": "Nama Anda dan cara Anda masuk.",
+    "profile": {
+      "title": "Profil",
+      "name": "Nama tampilan",
+      "nameRequired": "Masukkan nama.",
+      "nameTooLong": "Gunakan maksimal {max} karakter.",
+      "email": "Email",
+      "verified": "Terverifikasi",
+      "unverified": "Belum terverifikasi",
+      "emailHint": "Email Anda tidak dapat diubah di sini.",
+      "save": "Simpan profil",
+      "saved": "Profil disimpan"
+    },
+    "password": {
+      "title": "Kata sandi",
+      "body": "Mengganti kata sandi akan mengeluarkan Anda dari semua perangkat lain.",
+      "setTitle": "Buat kata sandi",
+      "setBody": "Anda masuk dengan Google. Kata sandi memberi Anda cara masuk kedua.",
+      "current": "Kata sandi saat ini",
+      "currentRequired": "Masukkan kata sandi Anda saat ini.",
+      "currentWrong": "Itu bukan kata sandi Anda saat ini.",
+      "new": "Kata sandi baru",
+      "submit": "Ganti kata sandi",
+      "setSubmit": "Buat kata sandi",
+      "changed": "Kata sandi diganti",
+      "set": "Kata sandi dibuat",
+      "otherDevices": "Perangkat lain telah dikeluarkan."
+    },
+    "security": {
+      "title": "Keamanan",
+      "body": "Tempat Anda masuk, dan cara Anda bisa masuk."
+    },
+    "sessions": {
+      "title": "Sesi",
+      "body": "Perangkat yang masuk ke akun Anda.",
+      "loadFailed": "Tidak dapat memuat sesi Anda.",
+      "deviceOn": "{browser} di {os}",
+      "unknownDevice": "Perangkat tidak dikenal",
+      "current": "Sesi saat ini",
+      "lastUsed": "Terakhir dipakai {when}",
+      "revoke": "Cabut",
+      "revokeLabel": "Cabut sesi di {device}",
+      "revoked": "{device} telah dikeluarkan.",
+      "signOutHere": "Keluar"
+    },
+    "methods": {
+      "title": "Metode masuk",
+      "body": "Sisakan setidaknya satu cara untuk masuk.",
+      "password": "Kata sandi",
+      "passwordSet": "Sudah dibuat",
+      "passwordNotSet": "Belum dibuat",
+      "changePassword": "Ganti",
+      "setPassword": "Buat kata sandi",
+      "google": "Google",
+      "googleLinked": "Tertaut",
+      "googleNotLinked": "Belum tertaut",
+      "link": "Tautkan Google",
+      "linked": "Google tertaut",
+      "linkFailed": "Google tidak tertaut.",
+      "unlink": "Lepas tautan",
+      "unlinkTitle": "Lepas tautan Google?",
+      "unlinkBody": "Anda tidak akan bisa masuk dengan Google. Kata sandi Anda tetap berlaku.",
+      "unlinked": "Tautan Google dilepas",
+      "lastMethod": "Sisakan setidaknya satu cara untuk masuk.",
+      "setPasswordFirst": "Buat kata sandi dulu"
+    },
+    "everywhere": {
+      "title": "Keluar dari semua perangkat",
+      "body": "Mengakhiri semua sesi, termasuk sesi ini.",
+      "action": "Keluar dari semua perangkat",
+      "confirmTitle": "Keluar dari semua perangkat?",
+      "confirmBody": "{count, plural, =0 {Anda hanya masuk di sini. Ini akan mengeluarkan Anda dari perangkat ini.} other {Ini mengakhiri # sesi lain dan mengeluarkan Anda dari perangkat ini.}}",
+      "confirmBodyUnknown": "Ini mengakhiri semua sesi dan mengeluarkan Anda dari perangkat ini."
+    }
+  },
+  "adminUsers": {
+    "title": "Pengguna",
+    "body": "Semua orang yang punya akses ke ruang kerja ini, dan undangan yang masih terbuka.",
+    "table": {
+      "caption": "Pengguna",
+      "total": "{count, plural, other {# pengguna}}",
+      "name": "Nama",
+      "roles": "Peran",
+      "status": "Status",
+      "lastSignIn": "Masuk terakhir",
+      "lastSignInShort": "Masuk {when}",
+      "added": "Ditambahkan",
+      "never": "Belum pernah",
+      "unnamed": "Tanpa nama",
+      "noRoles": "Tanpa peran",
+      "moreRoles": "+{count}",
+      "loadFailed": "Pengguna tidak dapat dimuat.",
+      "empty": "Belum ada pengguna",
+      "emptyBody": "Undang orang untuk memberi mereka akses.",
+      "noMatch": "Tidak ada pengguna yang cocok dengan filter ini",
+      "noMatchBody": "Pencarian mencocokkan nama, atau email yang diketik lengkap.",
+      "clearFilters": "Hapus filter"
+    },
+    "filters": {
+      "membership": "Keanggotaan",
+      "tabs": {
+        "all": "Semua",
+        "active": "Aktif",
+        "invited": "Diundang",
+        "disabled": "Dinonaktifkan"
+      },
+      "search": "Cari berdasarkan nama atau email lengkap",
+      "status": "Status akun",
+      "anyStatus": "Semua status akun",
+      "statuses": {
+        "pending": "Email belum diverifikasi",
+        "active": "Akun aktif",
+        "disabled": "Akun dinonaktifkan"
+      },
+      "role": "Peran",
+      "anyRole": "Semua peran",
+      "clear": "Hapus filter"
+    },
+    "status": {
+      "accountDisabled": "Akun dinonaktifkan",
+      "invited": "Diundang",
+      "disabled": "Dinonaktifkan",
+      "removed": "Dikeluarkan",
+      "unverified": "Belum diverifikasi",
+      "active": "Aktif"
+    },
+    "roles": {
+      "none": "Belum ada peran. Buat dulu di menu Peran."
+    },
+    "invite": {
+      "open": "Undang pengguna",
+      "title": "Undang pengguna",
+      "body": "Mereka menerima email berisi tautan untuk bergabung. Tautan berlaku 7 hari.",
+      "email": "Email",
+      "emailRequired": "Masukkan alamat email.",
+      "emailInvalid": "Masukkan alamat email seperti nama@contoh.com.",
+      "name": "Nama",
+      "nameTooLong": "Gunakan paling banyak {max} karakter.",
+      "roles": "Peran",
+      "rolesRequired": "Pilih minimal satu peran.",
+      "rolesLoading": "Memuat peran",
+      "rolesFailed": "Peran tidak dapat dimuat.",
+      "rolesForbidden": "Memilih peran memerlukan izin mengelola peran. Minta admin yang memilikinya untuk mengirim undangan ini.",
+      "alreadyMember": "Orang ini sudah menjadi anggota.",
+      "cancel": "Batal",
+      "submit": "Kirim undangan",
+      "sent": "Undangan terkirim ke {email}",
+      "resend": "Kirim ulang",
+      "resent": "Undangan dikirim ulang ke {email}"
+    },
+    "detail": {
+      "title": "Pengguna",
+      "breadcrumb": "Navigasi",
+      "users": "Pengguna",
+      "loadFailed": "Pengguna ini tidak dapat dimuat.",
+      "notFound": "Pengguna ini tidak ada di ruang kerja ini",
+      "notFoundBody": "Mungkin sudah dikeluarkan, atau tautannya salah.",
+      "backToUsers": "Kembali ke pengguna",
+      "selfRoles": "Ini akun Anda. Admin lain harus mengubah peran Anda.",
+      "selfActions": "Ini akun Anda. Anda tidak dapat menonaktifkan atau mengeluarkan diri sendiri di sini.",
+      "profile": {
+        "title": "Profil",
+        "name": "Nama",
+        "noName": "Tanpa nama",
+        "email": "Email",
+        "account": "Akun",
+        "accountStatus": {
+          "pending": "Email belum diverifikasi",
+          "active": "Aktif",
+          "disabled": "Dinonaktifkan di semua tempat"
+        },
+        "methods": "Metode masuk",
+        "password": "Kata sandi",
+        "google": "Google",
+        "noMethods": "Belum ada (undangan belum diterima)"
+      },
+      "membership": {
+        "title": "Keanggotaan",
+        "status": "Status",
+        "added": "Ditambahkan",
+        "lastSignIn": "Masuk terakhir",
+        "never": "Belum pernah"
+      },
+      "roles": {
+        "title": "Peran",
+        "edit": "Ubah peran",
+        "legend": "Peran di ruang kerja ini",
+        "none": "Tanpa peran. Orang ini bisa masuk tetapi belum bisa melakukan apa pun.",
+        "loading": "Memuat peran",
+        "loadFailed": "Peran tidak dapat dimuat.",
+        "notHeld": "Memberi izin yang tidak Anda miliki, jadi Anda tidak dapat memberikannya.",
+        "needsRolesManage": "Mengubah peran memerlukan izin mengelola peran.",
+        "save": "Simpan peran",
+        "cancel": "Batal",
+        "saved": "Peran diperbarui. {name} melihat perubahannya dalam 15 menit.",
+        "revokeNow": "Cabut sesi sekarang",
+        "revoked": "{name} telah dikeluarkan dari semua perangkat.",
+        "ruleTitle": "Peran tidak disimpan"
+      },
+      "actions": {
+        "title": "Zona berbahaya",
+        "disable": {
+          "label": "Nonaktifkan",
+          "consequence": "Memblokir akses ke ruang kerja ini dan mengakhiri sesinya di sini.",
+          "confirmTitle": "Nonaktifkan {name}?",
+          "confirmBody": "Aksesnya ke ruang kerja ini langsung hilang. Peran dan riwayatnya tetap ada, dan Anda bisa mengaktifkannya lagi.",
+          "done": "{name} telah dinonaktifkan."
+        },
+        "enable": {
+          "label": "Aktifkan",
+          "consequence": "Mengizinkannya masuk ke ruang kerja ini lagi.",
+          "confirmTitle": "Aktifkan {name}?",
+          "confirmBody": "Ia bisa masuk lagi dengan peran yang dimilikinya.",
+          "done": "{name} telah diaktifkan."
+        },
+        "revokeSessions": {
+          "label": "Cabut sesi",
+          "consequence": "Mengeluarkannya dari semua perangkat. Perubahan peran langsung berlaku.",
+          "confirmTitle": "Keluarkan {name} dari semua perangkat?",
+          "confirmBody": "Semua sesi berakhir sekarang. Ia bisa masuk lagi.",
+          "done": "{name} telah dikeluarkan dari semua perangkat."
+        },
+        "remove": {
+          "label": "Keluarkan dari ruang kerja",
+          "consequence": "Mencabut keanggotaan dan perannya di sini. Akunnya tetap ada.",
+          "confirmTitle": "Keluarkan {name} dari ruang kerja ini?",
+          "confirmBody": "Aksesnya langsung hilang dan perannya di sini dihapus. Akun dan riwayat auditnya tetap ada.",
+          "done": "{name} telah dikeluarkan."
+        }
+      }
+    }
+  },
+  "adminRoles": {
+    "title": "Peran",
+    "body": "Apa yang bisa dilakukan setiap peran di ruang kerja ini. Orang mendapat izin hanya melalui perannya.",
+    "table": {
+      "caption": "Peran",
+      "search": "Cari peran",
+      "name": "Nama",
+      "description": "Deskripsi",
+      "users": "Pengguna",
+      "permissions": "Izin",
+      "usersCount": "{count, plural, other {# pengguna}}",
+      "permissionsCount": "{count, plural, other {# izin}}",
+      "system": "Sistem",
+      "actionsHeader": "Tindakan",
+      "actions": "Tindakan untuk {name}",
+      "edit": "Ubah",
+      "view": "Lihat",
+      "delete": "Hapus",
+      "loadFailed": "Peran tidak dapat dimuat.",
+      "empty": "Belum ada peran",
+      "emptyBody": "Buat peran, lalu pilih apa yang bisa dilakukannya.",
+      "noMatch": "Tidak ada peran yang cocok dengan pencarian ini",
+      "clearSearch": "Hapus pencarian"
+    },
+    "create": {
+      "open": "Buat peran",
+      "title": "Buat peran",
+      "body": "Beri nama sesuai pekerjaannya, seperti “Dukungan” atau “Tagihan”. Anda memilih izinnya setelah ini.",
+      "name": "Nama",
+      "nameHint": "Paling banyak {max} karakter.",
+      "nameRequired": "Masukkan nama.",
+      "nameTooLong": "Gunakan paling banyak {max} karakter.",
+      "description": "Deskripsi",
+      "descriptionTooLong": "Gunakan paling banyak {max} karakter.",
+      "duplicate": "Peran dengan nama ini sudah ada.",
+      "cancel": "Batal",
+      "submit": "Buat peran",
+      "created": "Peran “{name}” dibuat. Pilih apa yang bisa dilakukannya."
+    },
+    "delete": {
+      "title": "Hapus peran “{name}”?",
+      "body": "Peran dan izinnya dihapus. Tindakan ini tidak dapat dibatalkan.",
+      "confirm": "Hapus peran",
+      "inUseBody": "{count, plural, other {# pengguna memiliki peran ini. Mereka kehilangan semua yang diberikannya.}}",
+      "force": "Tetap hapus",
+      "deleted": "Peran “{name}” dihapus.",
+      "refused": "Peran tidak dihapus",
+      "inUseBodyUnknown": "Ada pengguna yang memiliki peran ini. Mereka kehilangan semua yang diberikannya."
+    },
+    "matrix": {
+      "selectGroup": "Semua izin {resource}",
+      "groupCount": "{count} dari {total} dipilih"
+    },
+    "editor": {
+      "title": "Peran",
+      "newTitle": "Peran baru",
+      "breadcrumb": "Navigasi",
+      "roles": "Peran",
+      "details": "Detail",
+      "name": "Nama",
+      "description": "Deskripsi",
+      "optional": " (opsional)",
+      "noDescription": "Tanpa deskripsi",
+      "nameRequired": "Masukkan nama.",
+      "nameTooLong": "Gunakan paling banyak {max} karakter.",
+      "duplicate": "Peran dengan nama ini sudah ada.",
+      "systemReadOnly": "Peran sistem, dikelola oleh {appName}. Tidak dapat diubah.",
+      "permissions": "Izin",
+      "search": "Saring izin",
+      "hidden": "{count, plural, other {# izin disembunyikan oleh saringan}}",
+      "noCatalog": "Belum ada izin di katalog.",
+      "notHeld": "Anda tidak dapat memberi izin yang tidak Anda miliki.",
+      "changes": "{added, plural, other {# izin ditambahkan}}, {removed, plural, other {# dihapus}}",
+      "detailsChanged": "Nama atau deskripsi berubah",
+      "cancel": "Buang perubahan",
+      "save": "Simpan",
+      "create": "Buat peran",
+      "saved": "Tersimpan",
+      "created": "Peran “{name}” dibuat.",
+      "delete": "Hapus peran",
+      "ruleTitle": "Peran tidak disimpan",
+      "leaveConfirm": "Tinggalkan halaman ini? Perubahan pada peran ini belum disimpan.",
+      "notFound": "Peran ini tidak ada",
+      "backToRoles": "Kembali ke peran",
+      "loadFailed": "Peran ini tidak dapat dimuat.",
+      "catalogFailed": "Izin tidak dapat dimuat."
+    },
+    "templates": {
+      "title": "Templat peran",
+      "body": "Peran yang dimiliki setiap tenant baru sejak awal.",
+      "new": "Templat baru",
+      "caption": "Templat peran",
+      "name": "Nama",
+      "description": "Deskripsi",
+      "permissions": "Izin",
+      "total": "{count, plural, other {# templat}}",
+      "permissionsCount": "{count, plural, other {# izin}}",
+      "loadFailed": "Tidak dapat memuat templat peran.",
+      "empty": "Belum ada templat peran",
+      "emptyBody": "Tenant baru tidak memiliki peran sampai Anda menambahkan templat."
+    },
+    "templateEditor": {
+      "title": "Templat peran",
+      "notice": "Perubahan hanya berlaku untuk tenant yang dibuat setelah ini. Tenant yang sudah ada tetap memakai peran mereka saat ini.",
+      "roles": "Templat peran",
+      "newTitle": "Templat peran baru",
+      "create": "Buat templat",
+      "created": "Templat “{name}” dibuat.",
+      "delete": "Hapus templat",
+      "deleteTitle": "Hapus templat “{name}”?",
+      "deleteBody": "Tenant yang dibuat mulai sekarang tidak mendapat peran ini. Tenant yang sudah ada tetap menyimpan salinannya.",
+      "deleted": "Templat “{name}” dihapus.",
+      "duplicate": "Templat dengan nama ini sudah ada.",
+      "ruleTitle": "Templat tidak disimpan",
+      "leaveConfirm": "Tinggalkan halaman ini? Perubahan Anda pada templat ini belum disimpan.",
+      "notFound": "Templat ini tidak ada",
+      "backToRoles": "Kembali ke templat peran",
+      "loadFailed": "Tidak dapat memuat templat ini."
+    }
+  },
+  "audit": {
+    "title": "Log audit",
+    "body": "Siapa melakukan apa di ruang kerja ini, terbaru lebih dulu. Waktu sesuai zona waktu Anda; arahkan kursor untuk UTC.",
+    "filters": {
+      "actor": "Oleh",
+      "actorSearch": "Cari seseorang",
+      "actorResults": "Orang yang cocok",
+      "searching": "Mencari…",
+      "noActors": "Tidak ada yang cocok",
+      "someone": "Orang terpilih",
+      "clearActor": "Hapus filter orang",
+      "action": "Tindakan",
+      "anyAction": "Semua tindakan",
+      "actions": {
+        "auth": "Masuk dan kata sandi",
+        "identity": "Akun tertaut",
+        "member": "Keanggotaan",
+        "role": "Peran",
+        "role_template": "Templat peran",
+        "session": "Sesi",
+        "superadmin": "Super admin",
+        "tenant": "Ruang kerja",
+        "user": "Pengguna"
+      },
+      "from": "Dari",
+      "to": "Sampai",
+      "clear": "Hapus filter"
+    },
+    "table": {
+      "caption": "Log audit",
+      "when": "Kapan",
+      "actor": "Siapa",
+      "action": "Apa",
+      "target": "Pada",
+      "details": "Detail",
+      "expand": "Tampilkan perubahan {action}",
+      "collapse": "Sembunyikan perubahan {action}",
+      "anonymous": "Anonim",
+      "unknownActor": "Mantan anggota",
+      "ip": "IP {ip}",
+      "requestId": "Permintaan {id}",
+      "refresh": "Muat ulang",
+      "updated": "Diperbarui {time}",
+      "loading": "Memuat",
+      "loadFailed": "Log audit tidak dapat dimuat.",
+      "empty": "Belum ada kejadian di sini",
+      "noMatch": "Tidak ada entri yang cocok dengan filter ini",
+      "clearFilters": "Hapus filter"
+    },
+    "diff": {
+      "caption": "Perubahan",
+      "field": "Kolom",
+      "before": "Sebelum",
+      "after": "Sesudah",
+      "none": "Tidak ada detail yang dicatat.",
+      "kinds": {
+        "added": "(ditambahkan)",
+        "removed": "(dihapus)",
+        "changed": "(diubah)"
+      }
+    },
+    "actions": {
+      "auth_email_verified": "Memverifikasi email",
+      "auth_login": "Masuk",
+      "auth_login_failed": "Gagal masuk",
+      "auth_logout": "Keluar",
+      "auth_logout_all": "Keluar dari semua perangkat",
+      "auth_password_change": "Mengganti kata sandi",
+      "auth_password_reset": "Mengatur ulang kata sandi",
+      "auth_refresh_reuse": "Memakai ulang token masuk (sesi diakhiri)",
+      "auth_register": "Membuat akun",
+      "auth_tenant_switch": "Berpindah ruang kerja",
+      "auth_token_refresh": "Memperbarui sesi",
+      "identity_link": "Menautkan Google",
+      "identity_unlink": "Melepas tautan Google",
+      "member_add": "Menambahkan anggota",
+      "member_remove": "Mengeluarkan anggota",
+      "role_create": "Membuat peran",
+      "role_delete": "Menghapus peran",
+      "role_permissions": "Mengubah izin peran",
+      "role_update": "Mengganti nama peran",
+      "role_template_create": "Membuat templat peran",
+      "role_template_delete": "Menghapus templat peran",
+      "role_template_update": "Mengubah templat peran",
+      "session_revoke": "Mencabut sesi",
+      "session_revoke_all": "Mencabut semua sesi",
+      "superadmin_create": "Membuat super admin",
+      "superadmin_reset": "Mengatur ulang super admin",
+      "superadmin_transfer": "Memindahkan super admin",
+      "tenant_create": "Membuat ruang kerja",
+      "tenant_reactivate": "Mengaktifkan kembali ruang kerja",
+      "tenant_suspend": "Menangguhkan ruang kerja",
+      "tenant_update": "Mengubah ruang kerja",
+      "user_create": "Membuat pengguna",
+      "user_delete": "Menghapus pengguna",
+      "user_disable": "Menonaktifkan pengguna",
+      "user_enable": "Mengaktifkan pengguna",
+      "user_invite": "Mengundang pengguna",
+      "user_invite_accepted": "Menerima undangan",
+      "user_roles_assigned": "Mengubah peran"
+    }
+  },
+  "forbidden": {
+    "title": "Anda tidak memiliki izin untuk melihat halaman ini",
+    "body": "Peran Anda tidak mencakup akses ke halaman ini. Hubungi admin jika Anda membutuhkannya.",
+    "home": "Ke beranda",
+    "signOut": "Masuk sebagai orang lain"
+  },
+  "forms": {
+    "requiredMark": " *",
+    "optional": " (opsional)",
+    "invalidCount": "{count, plural, other {# kolom perlu diperbaiki}}",
+    "password": {
+      "show": "Tampilkan kata sandi",
+      "rules": {
+        "min": "Minimal {min} karakter",
+        "max": "Maksimal {max} karakter",
+        "common": "Kata sandi yang umum tidak diterima",
+        "met": "(terpenuhi)",
+        "notMet": "(belum)"
+      }
+    },
+    "counter": "{length} / {max}",
+    "number": {
+      "increase": "Tambah",
+      "decrease": "Kurangi"
+    },
+    "picker": {
+      "placeholder": "Pilih…",
+      "search": "Cari…",
+      "empty": "Tidak ada hasil",
+      "loading": "Memuat…",
+      "loadingMore": "Memuat lagi…",
+      "error": "Tidak dapat memuat opsi.",
+      "retry": "Coba lagi",
+      "more": "+{count}",
+      "clear": "Hapus"
+    },
+    "date": {
+      "placeholder": "Pilih tanggal",
+      "rangePlaceholder": "Pilih rentang tanggal",
+      "multiPlaceholder": "Pilih tanggal",
+      "count": "{count} tanggal",
+      "presets": "Pilihan cepat",
+      "today": "Hari ini",
+      "last7": "7 hari terakhir",
+      "last30": "30 hari terakhir",
+      "thisMonth": "Bulan ini",
+      "clear": "Hapus"
+    },
+    "upload": {
+      "drop": "Letakkan file di sini, atau klik untuk memilih",
+      "dropOne": "Letakkan file di sini, atau klik untuk memilih",
+      "dropping": "Lepaskan untuk mengunggah",
+      "paste": "Anda juga bisa menempelkan file.",
+      "maxSize": "Maksimal {size} per file",
+      "maxSizeOne": "Maksimal {size}",
+      "tooBig": "Lebih besar dari {size}",
+      "wrongType": "Jenis file ini tidak diizinkan",
+      "tooMany": "Hanya {max} file yang diizinkan",
+      "failed": "Gagal mengunggah",
+      "retry": "Coba lagi {name}",
+      "remove": "Hapus {name}",
+      "cancel": "Batalkan unggahan {name}",
+      "uploading": "Mengunggah {name}",
+      "files": "File",
+      "choosePhoto": "Unggah foto",
+      "changePhoto": "Ganti foto",
+      "removePhoto": "Hapus foto"
+    }
+  },
+  "dataTable": {
+    "loading": "Memuat",
+    "pagination": {
+      "range": "{from}–{to} dari {total}",
+      "perPage": "Per halaman",
+      "previous": "Halaman sebelumnya",
+      "next": "Halaman berikutnya"
+    },
+    "sortPriority": "urutan {priority}",
+    "sortHint": "Shift-klik kolom untuk menambahkannya ke urutan",
+    "selectPage": "Pilih semua baris di halaman ini",
+    "selectRow": "Pilih {name}",
+    "selected": "{count, number} dipilih",
+    "pageSelected": "Semua {count} baris di halaman ini dipilih.",
+    "selectAllMatching": "Pilih semua {total, number} yang cocok",
+    "allMatchingSelected": "Semua {total, number} baris yang cocok dipilih.",
+    "clearSelection": "Hapus pilihan",
+    "rowActions": "Tindakan untuk {name}"
+  },
+  "filterBar": {
+    "addFilter": "Tambah filter",
+    "clearFilters": "Hapus filter",
+    "apply": "Terapkan",
+    "remove": "Hapus filter {label}",
+    "operator": "Operator",
+    "and": "dan",
+    "more": "{first} +{count}",
+    "op": {
+      "eq": "adalah",
+      "ne": "bukan",
+      "like": "berisi",
+      "gt": "lebih dari",
+      "gte": "minimal",
+      "lt": "kurang dari",
+      "lte": "maksimal",
+      "in": "salah satu dari",
+      "between": "antara"
+    }
+  },
+  "feedback": {
+    "loading": "Memuat",
+    "error": {
+      "retry": "Coba lagi"
+    },
+    "conflict": {
+      "message": "Orang lain telah mengubah data ini. Muat ulang untuk melihat versinya.",
+      "reload": "Muat ulang",
+      "copy": "Salin perubahan saya",
+      "copied": "Disalin",
+      "copyFailed": "Gagal menyalin. Pilih dan salin perubahan Anda secara manual."
+    },
+    "confirm": {
+      "cancel": "Batal",
+      "typeToConfirm": "Ketik {text} untuk mengonfirmasi"
+    },
+    "rule": {
+      "close": "Tutup"
+    }
+  },
+  "publicFrame": {
+    "support": "Bantuan: {email}",
+    "terms": "Ketentuan",
+    "privacy": "Privasi"
+  },
+  "errorPages": {
+    "notFound": {
+      "title": "Halaman itu tidak ditemukan",
+      "body": "Tautannya mungkin sudah lama, atau halamannya sudah dipindahkan.",
+      "home": "Ke beranda"
+    },
+    "error": {
+      "title": "Terjadi kesalahan di sisi kami",
+      "body": "Coba lagi. Jika terus terjadi, hubungi {supportEmail} dan sebutkan referensi di bawah.",
+      "reference": "Referensi {reference}",
+      "copy": "Salin referensi",
+      "copied": "Disalin",
+      "retry": "Coba lagi",
+      "home": "Ke beranda"
+    }
+  },
+  "auth": {
+    "common": {
+      "back": "Kembali ke halaman masuk"
+    },
+    "signIn": {
+      "metaTitle": "Masuk",
+      "title": "Masuk ke {appName}",
+      "email": "Email",
+      "password": "Kata sandi",
+      "forgot": "Lupa kata sandi?",
+      "submit": "Masuk",
+      "retryIn": "Coba lagi dalam {seconds} detik",
+      "noAccount": "Baru di sini?",
+      "createAccount": "Buat akun",
+      "emailInvalid": "Masukkan alamat email, misalnya nama@contoh.com.",
+      "passwordRequired": "Masukkan kata sandi Anda.",
+      "noMethods": "Saat ini Anda belum bisa masuk. Hubungi {supportEmail}.",
+      "blockedTitle": "Anda belum bisa masuk saat ini",
+      "or": "atau"
+    },
+    "tenantPicker": {
+      "title": "Pilih ruang kerja",
+      "body": "Akun Anda terdaftar di lebih dari satu ruang kerja. Pilih yang ingin dibuka.",
+      "back": "Gunakan akun lain"
+    },
+    "password": {
+      "tooShort": "Gunakan minimal {min} karakter.",
+      "tooLong": "Gunakan maksimal {max} karakter.",
+      "policy": "Kata sandi ini terlalu umum. Pilih yang lain."
+    },
+    "resend": {
+      "action": "Kirim ulang email",
+      "wait": "Kirim ulang dalam {seconds} detik",
+      "sent": "Jika alamat itu perlu diverifikasi, kami telah mengirim tautan baru."
+    },
+    "signUp": {
+      "metaTitle": "Buat akun",
+      "title": "Buat akun {appName} Anda",
+      "name": "Nama",
+      "email": "Email",
+      "tenant": "Ruang kerja",
+      "tenantHelp": "ID ruang kerja yang Anda terima, misalnya acme.",
+      "password": "Kata sandi",
+      "submit": "Buat akun",
+      "legal": "Dengan membuat akun, Anda menyetujui ketentuan dan kebijakan privasi yang ditautkan di bawah.",
+      "haveAccount": "Sudah punya akun?",
+      "signIn": "Masuk",
+      "nameRequired": "Masukkan nama Anda.",
+      "nameTooLong": "Gunakan maksimal 100 karakter.",
+      "emailInvalid": "Masukkan alamat email, misalnya nama@contoh.com.",
+      "tenantRequired": "Masukkan ruang kerja Anda."
+    },
+    "checkEmail": {
+      "title": "Periksa email Anda",
+      "body": "Kami telah mengirim tautan untuk memverifikasi alamat Anda. Buka tautan itu untuk menyelesaikan pembuatan akun.",
+      "bodyWithEmail": "Kami telah mengirim tautan ke <strong>{email}</strong>. Buka tautan itu untuk menyelesaikan pembuatan akun.",
+      "wrongAddress": "Alamat salah?",
+      "startAgain": "Mulai lagi"
+    },
+    "verifyEmail": {
+      "metaTitle": "Verifikasi email Anda",
+      "working": "Memverifikasi email Anda",
+      "doneTitle": "Email terverifikasi",
+      "doneBody": "Akun Anda sudah siap. Masuk untuk melanjutkan.",
+      "signIn": "Masuk",
+      "errorTitle": "Kami tidak dapat memverifikasi email Anda",
+      "expiredTitle": "Tautan ini sudah kedaluwarsa atau sudah digunakan",
+      "expiredBody": "Masukkan email Anda dan kami akan mengirim tautan baru.",
+      "email": "Email",
+      "backToSignIn": "Kembali ke halaman masuk"
+    },
+    "notices": {
+      "PASSWORD_RESET": "Kata sandi diubah. Masuk dengan kata sandi baru Anda."
+    },
+    "forgotPassword": {
+      "title": "Atur ulang kata sandi",
+      "body": "Masukkan email yang Anda gunakan untuk masuk, dan kami akan mengirim tautan untuk memilih kata sandi baru.",
+      "email": "Email",
+      "submit": "Kirim tautan atur ulang",
+      "emailInvalid": "Masukkan alamat email, misalnya nama@contoh.com.",
+      "sentTitle": "Periksa email Anda",
+      "sentBody": "Jika alamat itu memiliki akun, kami telah mengirim tautan atur ulang. Tautan hanya berlaku sekali dan segera kedaluwarsa.",
+      "back": "Kembali ke halaman masuk"
+    },
+    "resetPassword": {
+      "metaTitle": "Pilih kata sandi baru",
+      "title": "Pilih kata sandi baru",
+      "password": "Kata sandi baru",
+      "warning": "Ini akan mengeluarkan Anda dari semua perangkat.",
+      "submit": "Ubah kata sandi",
+      "expiredTitle": "Tautan ini sudah kedaluwarsa atau sudah digunakan",
+      "expiredBody": "Minta tautan baru dan gunakan sebelum masa berlakunya habis.",
+      "newLink": "Kirim tautan baru"
+    },
+    "changePassword": {
+      "title": "Pilih kata sandi baru",
+      "body": "Administrator Anda meminta Anda mengganti kata sandi sebelum melanjutkan.",
+      "password": "Kata sandi baru",
+      "submit": "Ubah kata sandi",
+      "signOut": "Keluar"
+    },
+    "google": {
+      "continue": "Lanjutkan dengan Google",
+      "tenant": "Ruang kerja",
+      "tenantHelp": "Masukkan ID ruang kerja Anda, misalnya acme, untuk melanjutkan dengan Google."
+    },
+    "invite": {
+      "metaTitle": "Terima undangan Anda",
+      "loading": "Membuka undangan Anda",
+      "title": "Bergabung dengan {tenant}",
+      "body": "Anda diundang sebagai {email}.",
+      "name": "Nama Anda",
+      "nameTooLong": "Gunakan maksimal 100 karakter.",
+      "password": "Pilih kata sandi",
+      "existingAccount": "Anda sudah punya akun. Terima untuk menambahkan ruang kerja ini ke akun Anda.",
+      "accept": "Terima undangan",
+      "accepted": "Diterima",
+      "signedInAs": "Anda masuk sebagai {name}. Keluar untuk menerima undangan ini untuk {email}.",
+      "signOutToAccept": "Keluar dan lanjutkan",
+      "expiredTitle": "Undangan ini sudah kedaluwarsa atau sudah digunakan",
+      "expiredBody": "Minta orang yang mengundang Anda untuk mengirim undangan baru, atau hubungi {supportEmail}.",
+      "errorTitle": "Kami tidak dapat membuka undangan Anda",
+      "retry": "Coba lagi",
+      "signedInAsUnnamed": "Anda masuk dengan akun lain. Keluar untuk menerima undangan ini untuk {email}."
+    }
+  },
+  "tenants": {
+    "title": "Tenant",
+    "body": "Buat tenant, lihat mana yang aktif, dan tangguhkan bila perlu.",
+    "status": {
+      "active": "Aktif",
+      "suspended": "Ditangguhkan"
+    },
+    "filters": {
+      "status": "Status",
+      "tabs": {
+        "all": "Semua",
+        "active": "Aktif",
+        "suspended": "Ditangguhkan"
+      },
+      "search": "Cari berdasarkan nama atau slug",
+      "clear": "Hapus filter"
+    },
+    "table": {
+      "caption": "Tenant",
+      "total": "{count, plural, other {# tenant}}",
+      "name": "Nama",
+      "status": "Status",
+      "members": "Pengguna",
+      "created": "Dibuat",
+      "membersShort": "Pengguna: {members}",
+      "loadFailed": "Tidak dapat memuat tenant.",
+      "empty": "Belum ada tenant",
+      "emptyBody": "Buat tenant agar klien baru punya ruang sendiri.",
+      "noMatch": "Tidak ada tenant yang cocok dengan filter ini",
+      "noMatchBody": "Pencarian mencocokkan nama atau slug."
+    },
+    "create": {
+      "open": "Buat tenant",
+      "title": "Buat tenant",
+      "body": "Tenant dimulai dengan templat peran saat ini, dan admin pertamanya menerima undangan lewat email.",
+      "name": "Nama",
+      "nameRequired": "Masukkan nama.",
+      "nameTooLong": "Gunakan paling banyak {max} karakter.",
+      "slug": "Slug",
+      "slugHint": "Huruf kecil, angka, dan tanda hubung. Orang mengetiknya untuk masuk ke tenant ini.",
+      "slugRequired": "Masukkan slug.",
+      "slugTooLong": "Gunakan paling banyak {max} karakter.",
+      "slugInvalid": "Gunakan 2 atau lebih huruf kecil, angka, atau tanda hubung, diawali huruf atau angka.",
+      "slugTaken": "Slug ini sudah dipakai tenant lain.",
+      "email": "Email admin pertama",
+      "emailHint": "Ia mendapat peran admin di tenant ini.",
+      "emailRequired": "Masukkan alamat email.",
+      "emailInvalid": "Masukkan alamat email yang valid.",
+      "cancel": "Batal",
+      "submit": "Buat tenant",
+      "created": "Tenant dibuat. Undangan dikirim ke {email}."
+    },
+    "detail": {
+      "title": "Tenant",
+      "breadcrumb": "Breadcrumb",
+      "tenants": "Tenant",
+      "notFound": "Tenant tidak ditemukan",
+      "notFoundBody": "Tenant mungkin tidak ada, atau tautannya salah.",
+      "backToTenants": "Kembali ke tenant",
+      "loadFailed": "Tidak dapat memuat tenant ini.",
+      "current": "Anda sedang bekerja di tenant ini.",
+      "openAsAdmin": "Buka sebagai admin",
+      "openSuspended": "Aktifkan kembali tenant untuk membukanya.",
+      "facts": {
+        "title": "Detail",
+        "slug": "Slug",
+        "status": "Status",
+        "members": "Pengguna",
+        "created": "Dibuat",
+        "unknown": "Tidak dilaporkan"
+      },
+      "rename": {
+        "open": "Ganti nama",
+        "title": "Ganti nama {name}",
+        "body": "Anggota melihat nama baru saat halaman dimuat berikutnya. Slug tetap sama.",
+        "name": "Nama",
+        "nameRequired": "Masukkan nama.",
+        "nameTooLong": "Gunakan paling banyak {max} karakter.",
+        "cancel": "Batal",
+        "submit": "Simpan nama",
+        "done": "Nama tenant diganti."
+      },
+      "danger": {
+        "title": "Zona berbahaya",
+        "defaultTenant": "Ini tenant bawaan. Tenant ini tidak dapat ditangguhkan.",
+        "suspend": {
+          "label": "Tangguhkan tenant",
+          "consequence": "Anggota tidak dapat masuk sampai tenant diaktifkan kembali. Yang sedang masuk kehilangan akses dalam 15 menit.",
+          "confirmTitle": "Tangguhkan {name}?",
+          "confirmBody": "Anggota tidak dapat masuk sampai Anda mengaktifkannya kembali. Tidak ada yang dihapus.",
+          "confirmBodyCount": "{count, plural, other {# pengguna}} tidak dapat masuk sampai Anda mengaktifkannya kembali. Tidak ada yang dihapus.",
+          "done": "{name} ditangguhkan."
+        },
+        "reactivate": {
+          "label": "Aktifkan kembali tenant",
+          "consequence": "Anggota dapat masuk lagi.",
+          "confirmTitle": "Aktifkan kembali {name}?",
+          "confirmBody": "Anggota dapat langsung masuk lagi.",
+          "done": "{name} aktif kembali."
+        }
+      }
+    }
+  }
+}

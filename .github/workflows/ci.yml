@@ -1,0 +1,96 @@
+name: ci
+
+# One job per folder, each run only when its folder changes. The web job also
+# runs when the server's swagger changes, since its API types come from it.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      server: ${{ steps.filter.outputs.server }}
+      web: ${{ steps.filter.outputs.web }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3
+        id: filter
+        with:
+          filters: |
+            server:
+              - 'server/**'
+              - '.github/workflows/ci.yml'
+            web:
+              - 'web/**'
+              - 'server/api/swagger/**'
+              - '.github/workflows/ci.yml'
+
+  server:
+    needs: changes
+    if: needs.changes.outputs.server == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          # Newest stable Go: older patch releases carry standard-library
+          # vulnerabilities that govulncheck reports.
+          go-version: stable
+          check-latest: true
+          cache-dependency-path: server/go.sum
+      - name: Install tools
+        run: |
+          go install mvdan.cc/gofumpt@latest
+          go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+      - name: make check
+        run: make check
+      - name: Swagger in sync
+        run: make swagger && git diff --exit-code api/swagger
+      - name: Integration tests (Testcontainers)
+        run: make test-integration
+
+  web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: web/package.json
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - run: bun install --frozen-lockfile
+      - name: API types match the server's swagger
+        run: |
+          bun run api:sync:empire
+          bun run api:gen
+          git diff --exit-code -- openapi/empire.json src/lib/api/empire-schema.d.ts
+      - run: bun run check
+      - run: bun run build
+      # Sign-in JS <= 200 KB gzip, counting every chunk the route loads.
+      - run: bun run budget
+      - run: bun x playwright install --with-deps chromium
+      - run: bun run e2e:mock
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: web/playwright-report/
+          if-no-files-found: ignore

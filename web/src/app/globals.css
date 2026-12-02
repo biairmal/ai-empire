@@ -1,0 +1,274 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "./tokens.css";
+
+/* Theme is selected by <html data-theme="light|dark"> (see src/lib/theme.ts). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * Tailwind and shadcn names point at the brief's tokens (DESIGN_BRIEF 10.2).
+ * The shadcn default palette is gone: one source of truth, in tokens.css.
+ */
+@theme inline {
+  --color-background: var(--surface);
+  --color-foreground: var(--text);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--text);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-ink);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-press: var(--primary-press);
+  --color-secondary: var(--raised);
+  --color-secondary-foreground: var(--text);
+  --color-muted: var(--raised);
+  --color-muted-foreground: var(--muted);
+  --color-accent: var(--active);
+  --color-accent-foreground: var(--text);
+  --color-destructive: var(--negative);
+  --color-border: var(--border);
+  --color-dropzone: var(--dropzone-border);
+  --color-input: var(--control);
+  --color-ring: var(--brand-accent);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-warning: var(--warning);
+  --color-frame: var(--frame);
+  --color-faint: var(--faint);
+  --color-brand-accent: var(--brand-accent);
+
+  /* --font-sans and --font-mono are set in tokens.css and override Tailwind's
+     defaults of the same name, so the font utilities pick them up. */
+
+  --color-active: var(--active);
+  --color-raised: var(--raised);
+  --color-rule: var(--rule);
+  --color-pill-positive: var(--pill-positive-bg);
+  --color-pill-positive-ink: var(--pill-positive-ink);
+  --color-pill-negative: var(--pill-negative-bg);
+  --color-pill-negative-ink: var(--pill-negative-ink);
+  --color-pill-warning: var(--pill-warning-bg);
+  --color-pill-warning-ink: var(--pill-warning-ink);
+  --color-pill-neutral: var(--pill-neutral-bg);
+  --color-pill-neutral-ink: var(--pill-neutral-ink);
+
+  /* Shell dimensions (DESIGN_BRIEF 5.2) as spacing: w-sidebar, h-topbar… */
+  --spacing-sidebar: var(--sidebar-width);
+  --spacing-sidebar-rail: var(--sidebar-rail-width);
+  --spacing-topbar: var(--topbar-height);
+  --spacing-sheet-inset: var(--sheet-inset);
+  --spacing-nav-row: var(--nav-row);
+  --spacing-field: var(--field-height);
+  --spacing-pad: var(--pad);
+  --spacing-gap: var(--gap);
+  --spacing-card-pad: var(--card-pad);
+  --spacing-section: var(--section-gap);
+  --spacing-row: var(--row-height);
+  --spacing-row-md: var(--row-height-md);
+  --spacing-control: var(--control-height);
+
+  /* Semantic spacing: p-inset-md, gap-stack-sm, gap-inline-xs, mt-stack-lg… */
+  --spacing-inset-xs: var(--space-inset-xs);
+  --spacing-inset-sm: var(--space-inset-sm);
+  --spacing-inset-md: var(--space-inset-md);
+  --spacing-inset-lg: var(--space-inset-lg);
+  --spacing-stack-xs: var(--space-stack-xs);
+  --spacing-stack-sm: var(--space-stack-sm);
+  --spacing-stack-md: var(--space-stack-md);
+  --spacing-stack-lg: var(--space-stack-lg);
+  --spacing-stack-xl: var(--space-stack-xl);
+  --spacing-inline-xs: var(--space-inline-xs);
+  --spacing-inline-sm: var(--space-inline-sm);
+  --spacing-inline-md: var(--space-inline-md);
+  --spacing-inline-lg: var(--space-inline-lg);
+
+  /* Component sizes: h-button-md, h-input, h-table-head… */
+  --spacing-button-xs: var(--button-h-xs);
+  --spacing-button-sm: var(--button-h-sm);
+  --spacing-button-md: var(--button-h-md);
+  --spacing-button-lg: var(--button-h-lg);
+  --spacing-input: var(--input-h);
+  --spacing-table-head: var(--table-head-h);
+  --spacing-table-max: var(--table-max-h);
+  --spacing-dialog-h: var(--dialog-max-h);
+  --spacing-avatar-sm: var(--avatar-sm);
+  --spacing-avatar-md: var(--avatar-md);
+  --spacing-avatar-lg: var(--avatar-lg);
+  --spacing-avatar-xl: var(--avatar-xl);
+  --container-dialog-sm: var(--dialog-w-sm);
+  --container-dialog-md: var(--dialog-w-md);
+  --container-dialog-lg: var(--dialog-w-lg);
+  --container-drawer: var(--drawer-w);
+  --container-drawer-lg: var(--drawer-w-lg);
+
+  /* Type roles (DESIGN.md 4): text-stat, text-title, text-section, text-body,
+     text-meta, text-small, text-mono. Each carries its line height. "meta", not
+     "secondary": text-secondary is already the shadcn secondary colour. */
+  --text-stat: var(--fs-stat);
+  --text-stat--line-height: var(--lh-stat);
+  --text-stat--font-weight: var(--fw-semibold);
+  --text-title: var(--fs-title);
+  --text-title--line-height: var(--lh-title);
+  --text-section: var(--fs-section);
+  --text-section--line-height: var(--lh-section);
+  --text-body: var(--fs-body);
+  --text-body--line-height: var(--lh-body);
+  --text-meta: var(--fs-secondary);
+  --text-meta--line-height: var(--lh-secondary);
+  --text-small: var(--fs-small);
+  --text-small--line-height: var(--lh-small);
+  --text-mono: var(--fs-mono);
+  --text-mono--line-height: var(--lh-mono);
+  --font-weight-regular: var(--fw-regular);
+  --font-weight-medium: var(--fw-medium);
+  --font-weight-semibold: var(--fw-semibold);
+
+  --radius-sm: var(--radius-chip);
+  --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-card);
+  --radius-xl: var(--radius-sheet);
+}
+
+/* Floating surfaces only (DESIGN_BRIEF 4.3). Value lives in tokens.css. */
+@utility shadow-float {
+  box-shadow: var(--shadow-float);
+}
+
+/* A 1px rule along the bottom edge that takes no space and cannot overflow,
+   for a row of tabs that scrolls sideways. */
+@utility shadow-rule-inset {
+  box-shadow: inset 0 -1px 0 0 var(--rule);
+}
+
+/* A scrolling region inside a fixed frame (a dialog or drawer body): a rule
+   shows at the top edge once content has scrolled under it, and at the bottom
+   edge while more is below. Driven by the element's own scroll position, so
+   it needs no script; where scroll timelines are unsupported, no rules show. */
+@utility scroll-edges {
+  border-block: 1px solid transparent;
+  overscroll-behavior: contain;
+  animation: scroll-edges linear both;
+  animation-timeline: scroll(self);
+}
+
+/* A pinned table column: a line shows at its inner edge once the table has
+   scrolled sideways under it. Driven by the scroll container's position, so it
+   needs no script; where scroll timelines are unsupported, no line shows. */
+@utility pin-edge-start {
+  animation: pin-edge-start linear both;
+  animation-timeline: scroll(nearest inline);
+}
+@utility pin-edge-end {
+  animation: pin-edge-end linear both;
+  animation-timeline: scroll(nearest inline);
+}
+
+@keyframes pin-edge-start {
+  0% {
+    box-shadow: inset -1px 0 0 0 transparent;
+  }
+  1%,
+  100% {
+    box-shadow: inset -1px 0 0 0 var(--table-pinned-edge);
+  }
+}
+
+@keyframes pin-edge-end {
+  0%,
+  99% {
+    box-shadow: inset 1px 0 0 0 var(--table-pinned-edge);
+  }
+  100% {
+    box-shadow: inset 1px 0 0 0 transparent;
+  }
+}
+
+/* A loading placeholder breathing softly, so it reads as loading, not empty.
+   Still under reduced motion. */
+@utility animate-skeleton {
+  animation: skeleton var(--skeleton-pulse) ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes skeleton {
+  50% {
+    opacity: var(--skeleton-dim);
+  }
+}
+
+/* An indeterminate progress bar: a short bar sliding across the track. */
+@utility animate-progress {
+  animation: progress 1.2s ease-in-out infinite;
+}
+
+@keyframes progress {
+  0% {
+    translate: -100% 0;
+  }
+  100% {
+    translate: 250% 0;
+  }
+}
+
+@keyframes scroll-edges {
+  0% {
+    border-top-color: transparent;
+    border-bottom-color: var(--border);
+  }
+  2%,
+  98% {
+    border-top-color: var(--border);
+    border-bottom-color: var(--border);
+  }
+  100% {
+    border-top-color: var(--border);
+    border-bottom-color: transparent;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    /* Thin scrollbars in the theme's control colour, on every scroll area. */
+    scrollbar-width: thin;
+    scrollbar-color: var(--control) transparent;
+  }
+
+  /* Tailwind v4 resets buttons to the default cursor. Clickable things get a
+     pointer, disabled ones not-allowed; components must not set a cursor of
+     their own. An anchor without href is not clickable, so it is left alone. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href],
+  summary,
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="submit"]:not(:disabled),
+  [role="menuitem"]:not([data-disabled]),
+  [role="menuitemcheckbox"]:not([data-disabled]),
+  [role="menuitemradio"]:not([data-disabled]),
+  [role="tab"],
+  [role="option"]:not([data-disabled]),
+  [role="switch"],
+  [role="checkbox"]:not(:disabled),
+  tr[data-activatable] {
+    cursor: pointer;
+  }
+  :disabled,
+  [aria-disabled="true"],
+  [data-disabled] {
+    cursor: not-allowed;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+}

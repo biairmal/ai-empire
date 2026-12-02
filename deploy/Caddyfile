@@ -1,0 +1,15 @@
+# The one entry point. Compose publishes it on BIND_ADDR only (loopback
+# locally, the Tailscale address on a VPS). DOMAIN=localhost gets Caddy's
+# local CA.
+{$DOMAIN:localhost} {
+	# Service-to-service and scrape surfaces stay on the Compose network.
+	@internal path /v1/internal* /metrics*
+	respond @internal 404
+
+	handle /v1/* {
+		reverse_proxy api:8080
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}

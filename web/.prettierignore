@@ -1,0 +1,13 @@
+.next
+node_modules
+coverage
+bun.lock
+next-env.d.ts
+openapi/identity.yaml
+src/lib/api/schema.d.ts
+playwright-report
+test-results
+blob-report
+deploy/helm/*/templates
+openapi/*.json
+src/lib/api/*-schema.d.ts
