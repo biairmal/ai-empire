@@ -35,7 +35,6 @@ func NewService(db *sqlkit.DB, enc *crypto.Encryptor, tr tracer.Tracer) *Service
 // StoreGitHubToken encrypts value and stores it as the project's GitHub
 // token, replacing any earlier one. replaced says which happened. A project
 // that is not the caller's is a 400 on project_id.
-// value is at least 4 characters (the request DTO asks for 8).
 func (s *Service) StoreGitHubToken(
 	ctx context.Context, projectID uuid.UUID, value string, expiresAt *time.Time,
 ) (c *Credential, replaced bool, err error) {
@@ -46,7 +45,7 @@ func (s *Service) StoreGitHubToken(
 		return nil, false, errorz.Wrap(err).WithCode(errorz.CodeInternal).WithMessage("credential: encrypt")
 	}
 	v := &NewValue{
-		ProjectID: projectID, Kind: KindGitHubToken, Ciphertext: ciphertext, Last4: value[len(value)-4:],
+		ProjectID: projectID, Kind: KindGitHubToken, Ciphertext: ciphertext, Last4: last4(value),
 		ExpiresAt: expiresAt,
 	}
 	err = database.WithTx(ctx, s.db, func(ctx context.Context) error {
@@ -90,4 +89,10 @@ func (s *Service) GitHubToken(ctx context.Context, projectID uuid.UUID) (string,
 		return "", errorz.Wrap(err).WithCode(errorz.CodeInternal).WithMessage("credential: decrypt")
 	}
 	return string(plain), nil
+}
+
+// last4 is the last four characters of value, whole runes, for showing it.
+func last4(value string) string {
+	r := []rune(value)
+	return string(r[max(0, len(r)-4):])
 }

@@ -401,7 +401,7 @@ function RepositoryList({ projectId }: { projectId: string }) {
             {repo.check_command ? (
               <>
                 {t("checkCommandLabel")}
-                <code className="ml-1 font-mono break-all">
+                <code className="ps-1 font-mono break-all">
                   {repo.check_command}
                 </code>
               </>

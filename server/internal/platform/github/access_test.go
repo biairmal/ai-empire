@@ -26,7 +26,7 @@ func TestCheckAccess(t *testing.T) {
 		case !ok || user != "x-access-token" || pass != good:
 			w.WriteHeader(http.StatusUnauthorized)
 		default:
-			w.Header().Set("Content-Type", "application/x-git-upload-pack-advertisement")
+			w.Header().Set("Content-Type", "application/x-git-receive-pack-advertisement")
 		}
 	}))
 	t.Cleanup(srv.Close)
@@ -41,7 +41,7 @@ func TestCheckAccess(t *testing.T) {
 		{"pass without .git", srv.URL + "/o/r", good, ""},
 		{"bad token", srv.URL + "/o/r.git", "nope", "rejected the token"},
 		{"no such repository", srv.URL + "/o/missing.git", good, "not found"},
-		{"forbidden", srv.URL + "/o/forbidden.git", good, "cannot read"},
+		{"forbidden", srv.URL + "/o/forbidden.git", good, "cannot push"},
 		{"server error", srv.URL + "/o/broken.git", good, "502"},
 		{"not a git server", srv.URL + "/o/html.git", good, "not a git repository"},
 		{"unreachable", unreachable.URL + "/o/r.git", good, "could not reach"},
@@ -53,8 +53,8 @@ func TestCheckAccess(t *testing.T) {
 				if err != nil {
 					t.Fatalf("err = %v, want nil", err)
 				}
-				if gotPath != "/o/r.git/info/refs" || gotQuery != "service=git-upload-pack" {
-					t.Errorf("request = %s?%s, want /o/r.git/info/refs?service=git-upload-pack", gotPath, gotQuery)
+				if gotPath != "/o/r.git/info/refs" || gotQuery != "service=git-receive-pack" {
+					t.Errorf("request = %s?%s, want /o/r.git/info/refs?service=git-receive-pack", gotPath, gotQuery)
 				}
 				return
 			}

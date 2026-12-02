@@ -52,7 +52,7 @@ watch this repository's security advisories and apply the fix to each project by
 | Container breakout | Containers run as non-root with a read-only root filesystem, all capabilities dropped and no privilege escalation | `../deploy/compose.yaml` |
 | Secrets leaking into logs | Tokens, passwords and request and response bodies are never logged | [AGENTS.md](AGENTS.md) |
 | Stored credentials leaking from the database or the API | Credential values are AES-256-GCM encrypted with a key from the environment, not the database. No owner route returns a value, only its last four characters and expiry; audit events hold neither | `internal/module/credential` |
-| A project's GitHub token sent elsewhere | A repository's clone URL must be `https://github.com/<owner>/<repo>`; the access check sends the token only there, never in a URL or an error | `internal/module/project/handler.go`, `internal/platform/github` |
+| A project's GitHub token sent elsewhere | A repository's clone URL must be `https://github.com/<owner>/<repo>`; the access check sends the token only there, never in a URL or an error | `internal/module/project/service.go`, `internal/platform/github` |
 | Values leaking into traces | SQL spans record the statement text but never its arguments, so values are always bound as `$n` arguments. Span names use route patterns, never raw paths or ids | `internal/platform/database/driver.go`, [docs/PATTERNS.md](docs/PATTERNS.md#tracing) |
 | Vulnerable dependencies | `govulncheck` runs in CI (`make check`). Renovate keeps dependencies current | `Makefile`, `renovate.json` |
 

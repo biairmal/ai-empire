@@ -60,8 +60,9 @@ func (r *Repository) StoreGitHubToken(ctx context.Context, v *NewValue) (c *Cred
 		 ON CONFLICT (project_id) WHERE kind = 'github_token' DO UPDATE SET
 		   value = EXCLUDED.value, last4 = EXCLUDED.last4, expires_at = EXCLUDED.expires_at,
 		   version = credential.version + 1, updated_at = now()
+		 WHERE credential.tenant_id = EXCLUDED.tenant_id
 		 RETURNING `+columns+`, (xmax = 0)`,
-		tenant, creator, v.ProjectID, KindGitHubToken, v.Ciphertext, v.Last4, v.ExpiresAt,
+		tenant, creator, v.ProjectID, v.Kind, v.Ciphertext, v.Last4, v.ExpiresAt,
 	).Scan(&c.ID, &c.TenantID, &c.ProjectID, &c.Kind, &c.Last4, &c.ExpiresAt, &c.Version, &c.CreatedAt,
 		&c.UpdatedAt, &inserted)
 	if err != nil {

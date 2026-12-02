@@ -2,8 +2,6 @@ package project
 
 import (
 	"net/http"
-	"net/url"
-	"strings"
 
 	"github.com/biairmal/go-sdk/lib/errorz"
 	"github.com/biairmal/go-sdk/lib/httpkit/response"
@@ -338,9 +336,6 @@ func (h *Handler) createRepository(r *http.Request) (any, error) {
 	if err := h.decode(r, &in); err != nil {
 		return nil, err
 	}
-	if !isGitHubCloneURL(in.CloneURL) {
-		return nil, badField("clone_url", "must be https://github.com/<owner>/<repository>")
-	}
 	out, err := h.svc.CreateRepository(r.Context(), &NewRepo{
 		ProjectID: uuid.MustParse(in.ProjectID), CloneURL: in.CloneURL, DefaultBranch: in.DefaultBranch,
 		Stack: Stack(in.Stack), CheckCommand: in.CheckCommand,
@@ -380,19 +375,6 @@ func (h *Handler) listRepositories(r *http.Request) (any, error) {
 		out[i] = newRepositoryResponse(v)
 	}
 	return out, nil
-}
-
-// isGitHubCloneURL reports whether s is https://github.com/<owner>/<repo>,
-// with or without .git. The project token is only ever sent to GitHub.
-func isGitHubCloneURL(s string) bool {
-	u, err := url.Parse(s)
-	if err != nil || u.Scheme != "https" || u.Host != "github.com" || u.User != nil || u.RawQuery != "" ||
-		u.Fragment != "" {
-		return false
-	}
-	parts := strings.Split(strings.TrimPrefix(u.Path, "/"), "/")
-	return len(parts) == 2 && parts[0] != "" && strings.TrimSuffix(parts[1], ".git") != "" &&
-		!strings.HasPrefix(parts[1], ".")
 }
 
 // decode reads a strict JSON body into in and validates it.
