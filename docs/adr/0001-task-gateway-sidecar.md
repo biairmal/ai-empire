@@ -1,0 +1,3 @@
+# One gateway sidecar per task for the allowlist proxy and telemetry
+
+A task container sits on an internal Docker network with no route out, and from there it cannot reach a process on the host, so the allowlist proxy cannot live inside the machine agent. Each task instead gets a small sidecar container, started from the machine agent's own binary (`agent gateway`), attached to both the task's internal network and a normal one. It runs the allowlist proxy and the OpenTelemetry collector for the worker's token figures, reports refused hosts and telemetry to the machine agent as JSON lines on stdout, and holds no secrets.

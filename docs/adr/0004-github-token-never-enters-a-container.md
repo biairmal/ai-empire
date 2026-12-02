@@ -1,0 +1,3 @@
+# The GitHub token never enters a task container
+
+Workers run AI-written commands with shell access, so a prompt-injected worker must not be able to push elsewhere, read other repositories or leak the token. The machine agent therefore does all git and GitHub work on the host: it clones into a folder mounted at `/work`, and after the run it commits, pushes and opens the pull request with the project's token; the server polls and merges with the same token. The worker only edits files and runs commands in `/work`, and its proxy allows GitHub for public dependency downloads only. The cost is that the machine agent, not the worker, owns branch and pull request handling, including progress saves and rebases.
