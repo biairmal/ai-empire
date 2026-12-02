@@ -133,7 +133,10 @@
       "editNamed": "Edit {name}",
       "create": "New project",
       "empty": "No projects yet",
-      "emptyBody": "Create a project to start handing off tasks."
+      "emptyBody": "Create a project to start handing off tasks.",
+      "githubToken": "GitHub token",
+      "repositories": "Repositories",
+      "repositoriesNamed": "Repositories and token of {name}"
     },
     "form": {
       "createTitle": "New project",
@@ -191,6 +194,54 @@
       "save": "Save",
       "created": "Client created.",
       "saved": "Client renamed."
+    },
+    "token": {
+      "heading": "GitHub token",
+      "none": "No token",
+      "masked": "•••• {last4}",
+      "expiresOn": "Expires {date}",
+      "noExpiry": "No expiry",
+      "expiresSoon": "Expires soon",
+      "expired": "Expired",
+      "value": "Fine-grained token",
+      "newValue": "New token",
+      "valueHint": "Contents and pull requests read and write, checks read, on this project's repositories only. It is stored encrypted and never shown again.",
+      "valueRequired": "Paste the token.",
+      "valueTooLong": "That is longer than a GitHub token.",
+      "expiry": "Expires on",
+      "expiryHint": "As shown on GitHub. You are warned 14 days before.",
+      "store": "Save token",
+      "replace": "Replace token",
+      "stored": "Token saved.",
+      "replaced": "Token replaced."
+    },
+    "repositories": {
+      "title": "{name}: repositories",
+      "body": "The GitHub token this project's work uses, and the repositories tasks can target.",
+      "heading": "Repositories",
+      "loading": "Loading repositories…",
+      "loadFailed": "Repositories could not be loaded.",
+      "empty": "No repositories yet.",
+      "listLabel": "Repositories",
+      "meta": "{branch} · {stack}",
+      "checkCommandLabel": "Check:",
+      "stackCheck": "Runs the stack's check command.",
+      "stacks": {
+        "go-service": "Go service",
+        "nextjs-web": "Next.js web"
+      },
+      "cloneUrl": "Clone URL",
+      "cloneUrlHint": "Adding it checks that this project's token can read it.",
+      "cloneUrlPlaceholder": "https://github.com/owner/repository",
+      "urlInvalid": "Enter a GitHub URL like https://github.com/owner/repository.",
+      "branch": "Default branch",
+      "branchRequired": "Enter a branch.",
+      "stack": "Stack",
+      "checkCommand": "Check command",
+      "checkCommandHint": "Leave empty to run the stack's own.",
+      "commandTooLong": "Use at most 1000 characters.",
+      "add": "Add repository",
+      "added": "Repository added."
     }
   },
   "account": {

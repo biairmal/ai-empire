@@ -4,10 +4,10 @@
 
 **Blocked by:** 03
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Credential values are encrypted at rest with a key from the server environment and never returned by any owner route
-- [ ] The UI shows only the last four characters and expiry, and warns 14 days before a GitHub token expires
-- [ ] The access check is a smart-HTTP `info/refs` request with the project token; the server needs no git binary
-- [ ] A bad token or URL shows a clear error on the Projects page
-- [ ] S1 tests cover encryption round-trip, value never returned, and access check pass/fail against a fake
+- [x] Credential values are encrypted at rest with a key from the server environment and never returned by any owner route
+- [x] The UI shows only the last four characters and expiry, and warns 14 days before a GitHub token expires
+- [x] The access check is a smart-HTTP `info/refs` request with the project token; the server needs no git binary
+- [x] A bad token or URL shows a clear error on the Projects page
+- [x] S1 tests cover encryption round-trip, value never returned, and access check pass/fail against a fake

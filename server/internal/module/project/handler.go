@@ -2,6 +2,8 @@ package project
 
 import (
 	"net/http"
+	"net/url"
+	"strings"
 
 	"github.com/biairmal/go-sdk/lib/errorz"
 	"github.com/biairmal/go-sdk/lib/httpkit/response"
@@ -13,7 +15,7 @@ import (
 	"github.com/biairmal/ai-empire/server/internal/platform/listquery"
 )
 
-// Handler is the HTTP side of clients and projects. The owner group already
+// Handler is the HTTP side of clients, projects and repositories. The owner group already
 // checks empire:manage.
 type Handler struct {
 	svc  *Service
@@ -305,6 +307,92 @@ func (h *Handler) updateProject(r *http.Request) (any, error) {
 		return nil, err
 	}
 	return newProjectResponse(p), nil
+}
+
+// RegisterRepositories mounts /v1/repositories.
+func (h *Handler) RegisterRepositories(r chi.Router) {
+	r.Post("/", httpx.Handle(h.createRepository))
+	r.Get("/", httpx.Handle(h.listRepositories))
+}
+
+// createRepository answers POST /v1/repositories with 201 and the new
+// repository, once the project's GitHub token can read it.
+//
+//	@Summary     Add a repository
+//	@Description Adds a GitHub repository to a project after an access check: a smart-HTTP info/refs request
+//	@Description with the project's GitHub token. A failed check is 400 ACCESS_CHECK_FAILED with the reason in
+//	@Description meta.fields.clone_url, and nothing is stored. Audited. Needs empire:manage.
+//	@Tags        repositories
+//	@Accept      json
+//	@Produce     json
+//	@Param       body body project.CreateRepositoryRequest true "Request body"
+//	@Security    BearerAuth
+//	@Success     201 {object} response.BaseResponse[project.RepositoryResponse]
+//	@Failure     400 {object} response.BaseResponse[any] "Validation error, unknown project, ACCESS_CHECK_FAILED"
+//	@Failure     401 {object} response.BaseResponse[any] "Missing, invalid or expired token"
+//	@Failure     403 {object} response.BaseResponse[any] "No empire:manage"
+//	@Failure     500 {object} response.BaseResponse[any] "Internal error"
+//	@Router      /v1/repositories [post]
+func (h *Handler) createRepository(r *http.Request) (any, error) {
+	var in CreateRepositoryRequest
+	if err := h.decode(r, &in); err != nil {
+		return nil, err
+	}
+	if !isGitHubCloneURL(in.CloneURL) {
+		return nil, badField("clone_url", "must be https://github.com/<owner>/<repository>")
+	}
+	out, err := h.svc.CreateRepository(r.Context(), &NewRepo{
+		ProjectID: uuid.MustParse(in.ProjectID), CloneURL: in.CloneURL, DefaultBranch: in.DefaultBranch,
+		Stack: Stack(in.Stack), CheckCommand: in.CheckCommand,
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &response.Success{HTTPStatusCode: http.StatusCreated, Data: newRepositoryResponse(out)}, nil
+}
+
+// listRepositories answers GET /v1/repositories?project_id= with every
+// repository of the project.
+//
+//	@Summary     List a project's repositories
+//	@Description Every repository of one project, by clone URL. Needs empire:manage.
+//	@Tags        repositories
+//	@Produce     json
+//	@Param       project_id query string true "Project ID"
+//	@Security    BearerAuth
+//	@Success     200 {object} response.BaseResponse[[]project.RepositoryResponse]
+//	@Failure     400 {object} response.BaseResponse[any] "Missing or malformed project_id"
+//	@Failure     401 {object} response.BaseResponse[any] "Missing, invalid or expired token"
+//	@Failure     403 {object} response.BaseResponse[any] "No empire:manage"
+//	@Failure     500 {object} response.BaseResponse[any] "Internal error"
+//	@Router      /v1/repositories [get]
+func (h *Handler) listRepositories(r *http.Request) (any, error) {
+	id, err := uuid.Parse(r.URL.Query().Get("project_id"))
+	if err != nil {
+		return nil, badField("project_id", "must be a project ID")
+	}
+	rows, err := h.svc.ListRepositories(r.Context(), id)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]*RepositoryResponse, len(rows))
+	for i, v := range rows {
+		out[i] = newRepositoryResponse(v)
+	}
+	return out, nil
+}
+
+// isGitHubCloneURL reports whether s is https://github.com/<owner>/<repo>,
+// with or without .git. The project token is only ever sent to GitHub.
+func isGitHubCloneURL(s string) bool {
+	u, err := url.Parse(s)
+	if err != nil || u.Scheme != "https" || u.Host != "github.com" || u.User != nil || u.RawQuery != "" ||
+		u.Fragment != "" {
+		return false
+	}
+	parts := strings.Split(strings.TrimPrefix(u.Path, "/"), "/")
+	return len(parts) == 2 && parts[0] != "" && strings.TrimSuffix(parts[1], ".git") != "" &&
+		!strings.HasPrefix(parts[1], ".")
 }
 
 // decode reads a strict JSON body into in and validates it.

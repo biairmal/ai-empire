@@ -46,9 +46,18 @@ func TestConfigValidate(t *testing.T) {
 			c.Service.Environment = EnvProduction
 			c.Auth.Enabled = true
 			c.Database.Leader.Password = "s3cret"
+			c.Modules.Credential.Crypto.EncryptionKey = "cHJvZHVjdGlvbi1jcmVkZW50aWFsLWtleS0zMmJ5dGU="
 		}, ""},
 		{"auth on needs jwks_url", func(c *Config) { c.Auth.Enabled = true; c.Auth.Local.JWKSURL = "" }, "auth"},
 		{"bad authz source", func(c *Config) { c.Authz.Source = "ldap" }, "authz"},
+		{"short credential key", func(c *Config) {
+			c.Modules.Credential.Crypto.EncryptionKey = "c2hvcnQ="
+		}, "modules.credential"},
+		{"production with the dev credential key", func(c *Config) {
+			c.Service.Environment = EnvProduction
+			c.Auth.Enabled = true
+			c.Database.Leader.Password = "s3cret"
+		}, "modules.credential"},
 		{"identity source needs client secret", func(c *Config) {
 			c.Auth.Enabled = true
 			c.Authz.Source = "identity"

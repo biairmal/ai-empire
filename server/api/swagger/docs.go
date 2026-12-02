@@ -343,6 +343,116 @@ const docTemplate = `{
                 }
             }
         },
+        "/v1/credentials": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Every credential, by project. Values are never returned. Needs empire:manage.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "credentials"
+                ],
+                "summary": "List credentials",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.BaseResponse-array_internal_module_credential_CredentialResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing, invalid or expired token",
+                        "schema": {
+                            "$ref": "#/definitions/response.BaseResponse-any"
+                        }
+                    },
+                    "403": {
+                        "description": "No empire:manage",
+                        "schema": {
+                            "$ref": "#/definitions/response.BaseResponse-any"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal error",
+                        "schema": {
+                            "$ref": "#/definitions/response.BaseResponse-any"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Encrypts and stores a project's GitHub token, replacing the one it had. The value is never\nreturned: only its last four characters and expiry. Audited. Needs empire:manage.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "credentials"
+                ],
+                "summary": "Store a credential",
+                "parameters": [
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_module_credential.StoreRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Replaced the earlier token",
+                        "schema": {
+                            "$ref": "#/definitions/response.BaseResponse-internal_module_credential_CredentialResponse"
+                        }
+                    },
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/response.BaseResponse-internal_module_credential_CredentialResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid body, validation error or unknown project",
+                        "schema": {
+                            "$ref": "#/definitions/response.BaseResponse-any"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing, invalid or expired token",
+                        "schema": {
+                            "$ref": "#/definitions/response.BaseResponse-any"
+                        }
+                    },
+                    "403": {
+                        "description": "No empire:manage",
+                        "schema": {
+                            "$ref": "#/definitions/response.BaseResponse-any"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal error",
+                        "schema": {
+                            "$ref": "#/definitions/response.BaseResponse-any"
+                        }
+                    }
+                }
+            }
+        },
         "/v1/projects": {
             "get": {
                 "security": [
@@ -627,9 +737,196 @@ const docTemplate = `{
                     }
                 }
             }
+        },
+        "/v1/repositories": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Every repository of one project, by clone URL. Needs empire:manage.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "repositories"
+                ],
+                "summary": "List a project's repositories",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Project ID",
+                        "name": "project_id",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/response.BaseResponse-array_internal_module_project_RepositoryResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Missing or malformed project_id",
+                        "schema": {
+                            "$ref": "#/definitions/response.BaseResponse-any"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing, invalid or expired token",
+                        "schema": {
+                            "$ref": "#/definitions/response.BaseResponse-any"
+                        }
+                    },
+                    "403": {
+                        "description": "No empire:manage",
+                        "schema": {
+                            "$ref": "#/definitions/response.BaseResponse-any"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal error",
+                        "schema": {
+                            "$ref": "#/definitions/response.BaseResponse-any"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Adds a GitHub repository to a project after an access check: a smart-HTTP info/refs request\nwith the project's GitHub token. A failed check is 400 ACCESS_CHECK_FAILED with the reason in\nmeta.fields.clone_url, and nothing is stored. Audited. Needs empire:manage.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "repositories"
+                ],
+                "summary": "Add a repository",
+                "parameters": [
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_module_project.CreateRepositoryRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/response.BaseResponse-internal_module_project_RepositoryResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Validation error, unknown project, ACCESS_CHECK_FAILED",
+                        "schema": {
+                            "$ref": "#/definitions/response.BaseResponse-any"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing, invalid or expired token",
+                        "schema": {
+                            "$ref": "#/definitions/response.BaseResponse-any"
+                        }
+                    },
+                    "403": {
+                        "description": "No empire:manage",
+                        "schema": {
+                            "$ref": "#/definitions/response.BaseResponse-any"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal error",
+                        "schema": {
+                            "$ref": "#/definitions/response.BaseResponse-any"
+                        }
+                    }
+                }
+            }
         }
     },
     "definitions": {
+        "internal_module_credential.CredentialResponse": {
+            "type": "object",
+            "required": [
+                "created_at",
+                "id",
+                "kind",
+                "last4",
+                "project_id",
+                "updated_at",
+                "version"
+            ],
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "expires_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "github_token"
+                    ]
+                },
+                "last4": {
+                    "type": "string"
+                },
+                "project_id": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
+                }
+            }
+        },
+        "internal_module_credential.StoreRequest": {
+            "type": "object",
+            "required": [
+                "kind",
+                "project_id",
+                "value"
+            ],
+            "properties": {
+                "expires_at": {
+                    "type": "string"
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "github_token"
+                    ]
+                },
+                "project_id": {
+                    "type": "string"
+                },
+                "value": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "minLength": 8
+                }
+            }
+        },
         "internal_module_project.ClientPageResponse": {
             "type": "object",
             "properties": {
@@ -728,6 +1025,39 @@ const docTemplate = `{
                 }
             }
         },
+        "internal_module_project.CreateRepositoryRequest": {
+            "type": "object",
+            "required": [
+                "clone_url",
+                "default_branch",
+                "project_id",
+                "stack"
+            ],
+            "properties": {
+                "check_command": {
+                    "type": "string",
+                    "maxLength": 1000
+                },
+                "clone_url": {
+                    "type": "string",
+                    "maxLength": 500
+                },
+                "default_branch": {
+                    "type": "string",
+                    "maxLength": 255
+                },
+                "project_id": {
+                    "type": "string"
+                },
+                "stack": {
+                    "type": "string",
+                    "enum": [
+                        "go-service",
+                        "nextjs-web"
+                    ]
+                }
+            }
+        },
         "internal_module_project.ProjectPageResponse": {
             "type": "object",
             "properties": {
@@ -793,6 +1123,52 @@ const docTemplate = `{
                     "enum": [
                         "automatic",
                         "manual"
+                    ]
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
+                }
+            }
+        },
+        "internal_module_project.RepositoryResponse": {
+            "type": "object",
+            "required": [
+                "clone_url",
+                "created_at",
+                "default_branch",
+                "id",
+                "project_id",
+                "stack",
+                "updated_at",
+                "version"
+            ],
+            "properties": {
+                "check_command": {
+                    "type": "string"
+                },
+                "clone_url": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "default_branch": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "project_id": {
+                    "type": "string"
+                },
+                "stack": {
+                    "type": "string",
+                    "enum": [
+                        "go-service",
+                        "nextjs-web"
                     ]
                 },
                 "updated_at": {
@@ -901,6 +1277,75 @@ const docTemplate = `{
                 }
             }
         },
+        "response.BaseResponse-array_internal_module_credential_CredentialResponse": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_module_credential.CredentialResponse"
+                    }
+                },
+                "error": {},
+                "message": {
+                    "type": "string"
+                },
+                "timestamp": {
+                    "type": "string"
+                },
+                "trace_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "response.BaseResponse-array_internal_module_project_RepositoryResponse": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_module_project.RepositoryResponse"
+                    }
+                },
+                "error": {},
+                "message": {
+                    "type": "string"
+                },
+                "timestamp": {
+                    "type": "string"
+                },
+                "trace_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "response.BaseResponse-internal_module_credential_CredentialResponse": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "data": {
+                    "$ref": "#/definitions/internal_module_credential.CredentialResponse"
+                },
+                "error": {},
+                "message": {
+                    "type": "string"
+                },
+                "timestamp": {
+                    "type": "string"
+                },
+                "trace_id": {
+                    "type": "string"
+                }
+            }
+        },
         "response.BaseResponse-internal_module_project_ClientPageResponse": {
             "type": "object",
             "properties": {
@@ -972,6 +1417,27 @@ const docTemplate = `{
                 },
                 "data": {
                     "$ref": "#/definitions/internal_module_project.ProjectResponse"
+                },
+                "error": {},
+                "message": {
+                    "type": "string"
+                },
+                "timestamp": {
+                    "type": "string"
+                },
+                "trace_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "response.BaseResponse-internal_module_project_RepositoryResponse": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "data": {
+                    "$ref": "#/definitions/internal_module_project.RepositoryResponse"
                 },
                 "error": {},
                 "message": {

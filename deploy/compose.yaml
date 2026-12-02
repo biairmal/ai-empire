@@ -30,6 +30,8 @@ x-server: &server
     AUTHZ_SOURCE: token
     TENANCY_MODE: single
     CORS_ORIGINS: https://${DOMAIN:-localhost}
+    CREDENTIAL_ENCRYPTION_KEY: ${CREDENTIAL_ENCRYPTION_KEY:?run make up from the repo root to write deploy/.env}
+    CREDENTIAL_BLIND_INDEX_KEY: ${CREDENTIAL_BLIND_INDEX_KEY:?run make up from the repo root to write deploy/.env}
     TRACING_ENABLED: ${TRACING_ENABLED:-false}
     OTEL_ENDPOINT: ${OTEL_ENDPOINT:-localhost:4317}
     DRAIN_DELAY: 0s

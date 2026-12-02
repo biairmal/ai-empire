@@ -133,7 +133,10 @@
       "editNamed": "Ubah {name}",
       "create": "Proyek baru",
       "empty": "Belum ada proyek",
-      "emptyBody": "Buat proyek untuk mulai menyerahkan tugas."
+      "emptyBody": "Buat proyek untuk mulai menyerahkan tugas.",
+      "githubToken": "Token GitHub",
+      "repositories": "Repositori",
+      "repositoriesNamed": "Repositori dan token {name}"
     },
     "form": {
       "createTitle": "Proyek baru",
@@ -191,6 +194,54 @@
       "save": "Simpan",
       "created": "Klien dibuat.",
       "saved": "Nama klien diganti."
+    },
+    "token": {
+      "heading": "Token GitHub",
+      "none": "Tidak ada token",
+      "masked": "•••• {last4}",
+      "expiresOn": "Kedaluwarsa {date}",
+      "noExpiry": "Tanpa kedaluwarsa",
+      "expiresSoon": "Segera kedaluwarsa",
+      "expired": "Kedaluwarsa",
+      "value": "Token fine-grained",
+      "newValue": "Token baru",
+      "valueHint": "Contents dan pull request baca dan tulis, checks baca, hanya pada repositori proyek ini. Disimpan terenkripsi dan tidak pernah ditampilkan lagi.",
+      "valueRequired": "Tempel tokennya.",
+      "valueTooLong": "Itu lebih panjang dari token GitHub.",
+      "expiry": "Kedaluwarsa pada",
+      "expiryHint": "Sesuai yang tertera di GitHub. Anda diperingatkan 14 hari sebelumnya.",
+      "store": "Simpan token",
+      "replace": "Ganti token",
+      "stored": "Token disimpan.",
+      "replaced": "Token diganti."
+    },
+    "repositories": {
+      "title": "{name}: repositori",
+      "body": "Token GitHub yang dipakai pekerjaan proyek ini, dan repositori yang bisa dituju tugas.",
+      "heading": "Repositori",
+      "loading": "Memuat repositori…",
+      "loadFailed": "Repositori tidak dapat dimuat.",
+      "empty": "Belum ada repositori.",
+      "listLabel": "Repositori",
+      "meta": "{branch} · {stack}",
+      "checkCommandLabel": "Pemeriksaan:",
+      "stackCheck": "Menjalankan perintah pemeriksaan stack.",
+      "stacks": {
+        "go-service": "Layanan Go",
+        "nextjs-web": "Web Next.js"
+      },
+      "cloneUrl": "URL clone",
+      "cloneUrlHint": "Saat ditambahkan, diperiksa apakah token proyek ini dapat membacanya.",
+      "cloneUrlPlaceholder": "https://github.com/pemilik/repositori",
+      "urlInvalid": "Masukkan URL GitHub seperti https://github.com/pemilik/repositori.",
+      "branch": "Branch utama",
+      "branchRequired": "Masukkan branch.",
+      "stack": "Stack",
+      "checkCommand": "Perintah pemeriksaan",
+      "checkCommandHint": "Kosongkan untuk menjalankan milik stack.",
+      "commandTooLong": "Gunakan paling banyak 1000 karakter.",
+      "add": "Tambah repositori",
+      "added": "Repositori ditambahkan."
     }
   },
   "account": {

@@ -72,6 +72,10 @@ tracing:                                      # enabled + tracer.Config
 modules:
   project:                                    # project.Config
     list_max_size: 100                        # cap on GET /v1/clients and /v1/projects ?size, at most 100
+  credential:                                 # credential.Config; values are AES-256-GCM encrypted at rest
+    crypto:                                   # base64 of 32 bytes each, distinct; the defaults are refused in production
+      encryption_key: ${CREDENTIAL_ENCRYPTION_KEY:YWktZW1waXJlLWRldi1jcmVkZW50aWFsLWtleS0zMmI=}
+      blind_index_key: ${CREDENTIAL_BLIND_INDEX_KEY:YWktZW1waXJlLWRldi1ibGluZC1pbmRleC1rZXktMzI=}
 
 metrics:                                      # enabled + path + metrics.Config
   enabled: ${METRICS_ENABLED:true}

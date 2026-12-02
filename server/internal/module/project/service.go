@@ -21,6 +21,7 @@ import (
 const (
 	subjectClient  = "client"
 	subjectProject = "project"
+	subjectRepo    = "repository"
 	actionCreated  = "created"
 	actionUpdated  = "updated"
 )
@@ -28,14 +29,17 @@ const (
 // Service holds the client and project rules. Every change and its audit
 // event commit in one transaction.
 type Service struct {
-	db   *sqlkit.DB
-	repo *Repository
-	tr   tracer.Tracer
+	db     *sqlkit.DB
+	repo   *Repository
+	tr     tracer.Tracer
+	tokens Tokens
+	access AccessChecker
 }
 
-// NewService returns a Service over db, starting spans with tr.
-func NewService(db *sqlkit.DB, tr tracer.Tracer) *Service {
-	return &Service{db: db, repo: NewRepository(db), tr: tr}
+// NewService returns a Service over db, starting spans with tr. It checks a
+// new repository with access, using the project token from tokens.
+func NewService(db *sqlkit.DB, tr tracer.Tracer, tokens Tokens, access AccessChecker) *Service {
+	return &Service{db: db, repo: NewRepository(db), tr: tr, tokens: tokens, access: access}
 }
 
 // CreateClient stores a client.
@@ -153,6 +157,60 @@ func audited[T any](
 	return out, nil
 }
 
+// CreateRepository adds a repository to a project once the project's GitHub
+// token can read it. A project that is not the caller's is a 400 on
+// project_id; a URL already added, or a failed access check, is a 400 on
+// clone_url.
+func (s *Service) CreateRepository(ctx context.Context, v *NewRepo) (*Repo, error) {
+	if _, err := s.repo.GetProject(ctx, v.ProjectID); err != nil {
+		if errors.Is(err, errorz.ErrNotFound) {
+			return nil, badField("project_id", "no such project")
+		}
+		return nil, err
+	}
+	dup, err := s.repo.RepositoryExists(ctx, v.ProjectID, v.CloneURL)
+	if err != nil {
+		return nil, err
+	}
+	if dup {
+		return nil, badField("clone_url", "this project already has this repository")
+	}
+	if err := s.checkAccess(ctx, v.ProjectID, v.CloneURL); err != nil {
+		return nil, err
+	}
+	return audited(ctx, s, subjectRepo, actionCreated, v, repoID,
+		func(ctx context.Context) (*Repo, error) { return s.repo.CreateRepository(ctx, v) })
+}
+
+// ListRepositories returns every repository of a project in the caller's
+// tenant; another tenant's project has none.
+func (s *Service) ListRepositories(ctx context.Context, projectID uuid.UUID) ([]*Repo, error) {
+	return s.repo.ListRepositories(ctx, projectID)
+}
+
+// checkAccess is nil when the project's GitHub token can read cloneURL, else
+// ACCESS_CHECK_FAILED with the reason on clone_url.
+func (s *Service) checkAccess(ctx context.Context, projectID uuid.UUID, cloneURL string) (err error) {
+	ctx, span := s.tr.Start(ctx, "project.repository.check_access")
+	defer func() { tracing.End(span, err) }()
+	token, err := s.tokens.GitHubToken(ctx, projectID)
+	if errors.Is(err, errorz.ErrNotFound) {
+		return accessFailed("this project has no GitHub token yet: store one first")
+	}
+	if err != nil {
+		return err
+	}
+	if err := s.access.CheckAccess(ctx, cloneURL, token); err != nil {
+		return accessFailed(err.Error())
+	}
+	return nil
+}
+
+func accessFailed(why string) error {
+	return apierr.WithFields(apierr.ReasonAccessCheckFailed, map[string]string{"clone_url": why})
+}
+
+func repoID(r *Repo) uuid.UUID       { return r.ID }
 func clientID(c *Client) uuid.UUID   { return c.ID }
 func projectID(p *Project) uuid.UUID { return p.ID }
 

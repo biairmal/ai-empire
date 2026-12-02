@@ -2,12 +2,15 @@ package project_test
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/biairmal/go-sdk/lib/auth"
+	"github.com/biairmal/go-sdk/lib/errorz"
 	"github.com/biairmal/go-sdk/lib/sqlkit"
 	"github.com/biairmal/go-sdk/lib/tracer"
 	"github.com/biairmal/go-sdk/lib/validator"
@@ -46,6 +49,40 @@ func serve(t *testing.T) (*httptest.Server, *sqlkit.DB) {
 
 func serveAs(t *testing.T, db *sqlkit.DB, tenant uuid.UUID) *httptest.Server {
 	t.Helper()
+	return serveWith(t, db, tenant, &fakeGitHub{})
+}
+
+// fakeGitHub stands in for the credential module and GitHub: tokens holds
+// each project's token, and a repository is readable with goodToken unless
+// its URL names "private".
+type fakeGitHub struct {
+	tokens  map[uuid.UUID]string
+	checked []string
+}
+
+const goodToken = "github_pat_good"
+
+func (f *fakeGitHub) GitHubToken(_ context.Context, projectID uuid.UUID) (string, error) {
+	tok, ok := f.tokens[projectID]
+	if !ok {
+		return "", errorz.NotFound()
+	}
+	return tok, nil
+}
+
+func (f *fakeGitHub) CheckAccess(_ context.Context, cloneURL, token string) error {
+	f.checked = append(f.checked, cloneURL+" "+token)
+	switch {
+	case token != goodToken:
+		return errors.New("GitHub rejected the token")
+	case strings.Contains(cloneURL, "private"):
+		return errors.New("repository not found, or the token cannot read it")
+	}
+	return nil
+}
+
+func serveWith(t *testing.T, db *sqlkit.DB, tenant uuid.UUID, gh *fakeGitHub) *httptest.Server {
+	t.Helper()
 	claims := auth.NewClaims(map[string]any{"sub": ownerID.String(), "tid": tenant.String()})
 	r := chi.NewRouter()
 	r.Use(func(next http.Handler) http.Handler {
@@ -57,6 +94,7 @@ func serveAs(t *testing.T, db *sqlkit.DB, tenant uuid.UUID) *httptest.Server {
 	r.Route("/v1", func(v1 chi.Router) { rt.API = v1 })
 	project.New(project.Config{ListMaxSize: 100}, project.Deps{
 		DB: db, V: validator.New(validator.Config{FieldNameTag: "json"}), Tracer: tracer.NewNoOp(),
+		Tokens: gh, Access: gh,
 	}).Register(rt)
 	return testkit.Server(t, r)
 }

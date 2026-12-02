@@ -225,3 +225,69 @@ func scanErr(err error, what string) error {
 		return errorz.Wrap(err).WithCode(errorz.CodeInternal).WithMessage(what + ": scan")
 	}
 }
+
+const repoColumns = `id, tenant_id, project_id, clone_url, default_branch, stack, check_command, version,
+	created_at, updated_at`
+
+// CreateRepository inserts a repository in the caller's tenant, created by
+// the caller.
+func (r *Repository) CreateRepository(ctx context.Context, v *NewRepo) (*Repo, error) {
+	tenant, creator, err := tenantAndCaller(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return scanRepo(database.Leader(ctx, r.db).QueryRowContext(ctx,
+		`INSERT INTO repository (tenant_id, created_by, project_id, clone_url, default_branch, stack, check_command)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING `+repoColumns,
+		tenant, creator, v.ProjectID, v.CloneURL, v.DefaultBranch, v.Stack, v.CheckCommand))
+}
+
+// RepositoryExists reports whether the project already has cloneURL.
+func (r *Repository) RepositoryExists(ctx context.Context, projectID uuid.UUID, cloneURL string) (bool, error) {
+	tenant, err := scope.Tenant(ctx)
+	if err != nil {
+		return false, err
+	}
+	var ok bool
+	err = database.Leader(ctx, r.db).QueryRowContext(ctx,
+		`SELECT EXISTS (SELECT 1 FROM repository WHERE project_id = $1 AND clone_url = $2 AND tenant_id = $3)`,
+		projectID, cloneURL, tenant).Scan(&ok)
+	if err != nil {
+		return false, errorz.Wrap(err).WithCode(errorz.CodeInternal).WithMessage("repository: lookup")
+	}
+	return ok, nil
+}
+
+// ListRepositories returns every repository of the project, by clone URL.
+func (r *Repository) ListRepositories(ctx context.Context, projectID uuid.UUID) ([]*Repo, error) {
+	tenant, err := scope.Tenant(ctx)
+	if err != nil {
+		return nil, err
+	}
+	rs, err := database.Leader(ctx, r.db).QueryContext(ctx,
+		`SELECT `+repoColumns+` FROM repository WHERE project_id = $1 AND tenant_id = $2 ORDER BY clone_url`,
+		projectID, tenant)
+	if err != nil {
+		return nil, errorz.Wrap(err).WithCode(errorz.CodeInternal).WithMessage("repository: list")
+	}
+	defer func() { _ = rs.Close() }()
+	out := []*Repo{}
+	for rs.Next() {
+		v, err := scanRepo(rs)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, v)
+	}
+	if err := rs.Err(); err != nil {
+		return nil, errorz.Wrap(err).WithCode(errorz.CodeInternal).WithMessage("repository: list rows")
+	}
+	return out, nil
+}
+
+func scanRepo(row scanner) (*Repo, error) {
+	var v Repo
+	err := row.Scan(&v.ID, &v.TenantID, &v.ProjectID, &v.CloneURL, &v.DefaultBranch, &v.Stack, &v.CheckCommand,
+		&v.Version, &v.CreatedAt, &v.UpdatedAt)
+	return &v, scanErr(err, "repository")
+}

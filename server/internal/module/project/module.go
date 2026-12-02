@@ -13,6 +13,10 @@ type Deps struct {
 	DB     *sqlkit.DB
 	V      validator.Validator
 	Tracer tracer.Tracer
+	// Tokens reads a project's GitHub token; Access asks GitHub whether it
+	// can read a repository.
+	Tokens Tokens
+	Access AccessChecker
 }
 
 // Module is the project feature boundary: clients and projects.
@@ -22,11 +26,12 @@ type Module struct {
 
 // New builds repository → service → handler from the modules.project block.
 func New(cfg Config, deps Deps) *Module {
-	return &Module{h: NewHandler(cfg, NewService(deps.DB, deps.Tracer), deps.V)}
+	return &Module{h: NewHandler(cfg, NewService(deps.DB, deps.Tracer, deps.Tokens, deps.Access), deps.V)}
 }
 
-// Register mounts /v1/clients and /v1/projects.
+// Register mounts /v1/clients, /v1/projects and /v1/repositories.
 func (m *Module) Register(rt *httpx.Routes) {
 	rt.API.Route("/clients", m.h.RegisterClients)
 	rt.API.Route("/projects", m.h.RegisterProjects)
+	rt.API.Route("/repositories", m.h.RegisterRepositories)
 }

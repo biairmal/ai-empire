@@ -7,9 +7,11 @@ import (
 	"github.com/biairmal/go-sdk/lib/tracer"
 	"github.com/biairmal/go-sdk/lib/validator"
 
+	"github.com/biairmal/ai-empire/server/internal/module/credential"
 	"github.com/biairmal/ai-empire/server/internal/module/project"
 	"github.com/biairmal/ai-empire/server/internal/module/task"
 	"github.com/biairmal/ai-empire/server/internal/platform/database"
+	"github.com/biairmal/ai-empire/server/internal/platform/github"
 	"github.com/biairmal/ai-empire/server/internal/platform/httpx"
 )
 
@@ -36,8 +38,12 @@ type Module interface {
 // buildModules constructs every module, in the order their routes are
 // registered. Adding a module adds one entry here.
 func buildModules(cfg *Config, deps *Deps) []Module {
+	cred := credential.New(cfg.Modules.Credential, credential.Deps{DB: deps.DB, V: deps.V, Tracer: deps.Tracer})
 	return []Module{
 		task.New(),
-		project.New(cfg.Modules.Project, project.Deps{DB: deps.DB, V: deps.V, Tracer: deps.Tracer}),
+		project.New(cfg.Modules.Project, project.Deps{
+			DB: deps.DB, V: deps.V, Tracer: deps.Tracer, Tokens: cred.Service(), Access: github.NewClient(),
+		}),
+		cred,
 	}
 }

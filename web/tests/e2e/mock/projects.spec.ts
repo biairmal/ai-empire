@@ -283,3 +283,206 @@ test.describe("projects", () => {
     });
   });
 });
+
+const DAY = 86_400_000;
+
+/** Stand-ins for /credentials and /repositories. */
+function fakeRepositories(page: Page) {
+  const credentials: Record<string, unknown>[] = [
+    {
+      id: "cr1",
+      project_id: "p1",
+      kind: "github_token",
+      last4: "wxyz",
+      expires_at: new Date(Date.now() + 5 * DAY).toISOString(),
+      version: 1,
+      created_at: NOW,
+      updated_at: NOW,
+    },
+  ];
+  const repositories: Record<string, unknown>[] = [];
+  const sent: { method: string; path: string; body?: unknown }[] = [];
+
+  const handle = async (route: Route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const path = url.pathname.replace("/api/empire", "");
+    const method = request.method();
+    const body = request.postDataJSON() as Record<string, unknown> | null;
+    sent.push({ method, path, body });
+    if (path === "/credentials" && method === "GET") {
+      return route.fulfill({ json: { data: credentials } });
+    }
+    if (path === "/credentials" && method === "POST" && body) {
+      const value = String(body.value);
+      const row = {
+        id: "cr2",
+        project_id: body.project_id,
+        kind: "github_token",
+        last4: value.slice(-4),
+        expires_at: body.expires_at,
+        version: 1,
+        created_at: NOW,
+        updated_at: NOW,
+      };
+      credentials.splice(
+        0,
+        credentials.length,
+        ...credentials.filter((c) => c.project_id !== body.project_id),
+        row,
+      );
+      return route.fulfill({ status: 201, json: { data: row } });
+    }
+    if (path === "/repositories" && method === "GET") {
+      const project = url.searchParams.get("project_id");
+      return route.fulfill({
+        json: { data: repositories.filter((r) => r.project_id === project) },
+      });
+    }
+    if (path === "/repositories" && method === "POST" && body) {
+      if (String(body.clone_url).includes("private")) {
+        return route.fulfill({
+          status: 400,
+          json: {
+            error: {
+              code: "ERR_BAD_REQUEST",
+              message: "bad request",
+              meta: {
+                reason: "ACCESS_CHECK_FAILED",
+                fields: {
+                  clone_url:
+                    "repository not found, or the token cannot read it",
+                },
+              },
+            },
+          },
+        });
+      }
+      const row = {
+        ...body,
+        id: `r${String(repositories.length + 1)}`,
+        version: 1,
+        created_at: NOW,
+        updated_at: NOW,
+      };
+      repositories.push(row);
+      return route.fulfill({ status: 201, json: { data: row } });
+    }
+    return route.fulfill({ status: 404, json: {} });
+  };
+
+  return {
+    install: () =>
+      page.route(/\/api\/empire\/(credentials|repositories)/, handle),
+    sent,
+  };
+}
+
+test.describe("project repositories and GitHub token", () => {
+  test.beforeEach(async ({ context }) => {
+    await signIn(context, { perms: ["empire:manage"] });
+  });
+
+  test("the table shows only the token's last four and warns before it expires", async ({
+    page,
+  }) => {
+    await fakeServer(page).install();
+    await fakeRepositories(page).install();
+    await page.goto("/projects");
+    const row = page.getByRole("row", { name: /Acme shop/ });
+    await expect(row).toContainText("•••• wxyz");
+    await expect(row).toContainText("Expires soon");
+  });
+
+  test("stores a token, then adds a repository after a failed access check, axe clean", async ({
+    page,
+  }) => {
+    const server = fakeServer(page);
+    await server.install();
+    const repos = fakeRepositories(page);
+    await repos.install();
+    await page.goto("/projects");
+    await page
+      .getByRole("row", { name: /Acme shop/ })
+      .getByRole("button", { name: "Repositories" })
+      .click();
+    const dialog = page.getByRole("dialog", {
+      name: "Acme shop: repositories",
+    });
+    await expect(dialog).toContainText("No repositories yet.");
+    await expectNoA11yViolations(page);
+
+    await dialog.getByLabel("New token").fill("github_pat_fresh1234");
+    await dialog.getByRole("button", { name: "Replace token" }).click();
+    await expect(dialog).toContainText("•••• 1234");
+    await expect(dialog.getByLabel("New token")).toHaveValue("");
+    await expect(page.getByText("github_pat_fresh1234")).toHaveCount(0);
+
+    await dialog
+      .getByLabel("Clone URL")
+      .fill("https://github.com/acme/private");
+    await dialog.getByRole("button", { name: "Add repository" }).click();
+    await expect(dialog).toContainText(
+      "repository not found, or the token cannot read it",
+    );
+
+    await dialog.getByLabel("Clone URL").fill("https://github.com/acme/shop");
+    await dialog.getByLabel("Check command").fill("make check");
+    await dialog.getByRole("button", { name: "Add repository" }).click();
+    const list = dialog.getByRole("list", { name: "Repositories" });
+    await expect(list).toContainText("https://github.com/acme/shop");
+    await expect(list).toContainText("main · Go service");
+    await expect(list).toContainText("make check");
+    await page.screenshot({ path: ".ui-review/projects-repositories.png" });
+
+    expect(repos.sent.filter((r) => r.method === "POST")).toMatchObject([
+      {
+        path: "/credentials",
+        body: {
+          project_id: "p1",
+          kind: "github_token",
+          value: "github_pat_fresh1234",
+        },
+      },
+      {
+        path: "/repositories",
+        body: {
+          project_id: "p1",
+          clone_url: "https://github.com/acme/private",
+        },
+      },
+      {
+        path: "/repositories",
+        body: {
+          project_id: "p1",
+          clone_url: "https://github.com/acme/shop",
+          default_branch: "main",
+          stack: "go-service",
+          check_command: "make check",
+        },
+      },
+    ]);
+  });
+
+  test("the repositories dialog works at phone width", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await fakeServer(page).install();
+    await fakeRepositories(page).install();
+    await page.goto("/projects");
+    await page
+      .getByRole("button", { name: "Repositories and token of Acme shop" })
+      .click();
+    const dialog = page.getByRole("dialog", {
+      name: "Acme shop: repositories",
+    });
+    await expect(dialog).toContainText("•••• wxyz");
+    await page.waitForTimeout(500); // let the open animation finish
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(overflow).toBe(false);
+    await page.screenshot({
+      path: ".ui-review/projects-phone-repositories.png",
+    });
+  });
+});

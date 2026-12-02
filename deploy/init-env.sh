@@ -6,11 +6,16 @@
 set -euo pipefail
 
 env_file="$(dirname "$0")/.env"
+secret() { openssl rand -base64 32; }
+
 if [[ -f "$env_file" ]]; then
+    # A file written before the credential keys existed gets them once.
+    if ! grep -q '^CREDENTIAL_ENCRYPTION_KEY=' "$env_file"; then
+        printf 'CREDENTIAL_ENCRYPTION_KEY=%s\nCREDENTIAL_BLIND_INDEX_KEY=%s\n' "$(secret)" "$(secret)" >> "$env_file"
+        echo "init-env: added credential keys to $env_file"
+    fi
     exit 0
 fi
-
-secret() { openssl rand -base64 32; }
 
 umask 077
 cat > "$env_file" <<ENV
@@ -30,6 +35,9 @@ IDENTITY_DB_PASSWORD=$(openssl rand -hex 24)
 EMAIL_ENCRYPTION_KEY=$(secret)
 EMAIL_BLIND_INDEX_KEY=$(secret)
 SESSION_SECRET=$(secret)
+# Encrypt stored credentials. Losing them loses every stored token.
+CREDENTIAL_ENCRYPTION_KEY=$(secret)
+CREDENTIAL_BLIND_INDEX_KEY=$(secret)
 
 BACKUP_KEEP_DAYS=14
 ENV

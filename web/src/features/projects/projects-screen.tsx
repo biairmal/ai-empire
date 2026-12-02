@@ -1,6 +1,12 @@
 "use client";
 
-import { Briefcase, FolderKanban, Pencil, Plus } from "lucide-react";
+import {
+  Briefcase,
+  FolderGit2,
+  FolderKanban,
+  Pencil,
+  Plus,
+} from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -18,17 +24,23 @@ import { useUrlTab } from "@/lib/use-url-tab";
 import { ClientDialog } from "@/features/projects/client-dialog";
 import { ProjectDialog } from "@/features/projects/project-dialog";
 import {
+  RepositoriesDialog,
+  TokenSummary,
+} from "@/features/projects/repositories-dialog";
+import {
   type Client,
   type Project,
   useClientChoices,
   useClients,
   useProjects,
 } from "@/features/projects/use-projects";
+import { useGitHubTokens } from "@/features/projects/use-repositories";
 
 // The Projects page: a Projects tab with every project and its settings, and
 // a Clients tab with the clients that group them. Each tab is a list whose
 // page and sort live in the URL; switching tabs starts the other list fresh.
-// A table from 640px and cards below. New and Edit open dialogs.
+// A table from 640px and cards below. New and Edit open dialogs; a
+// project's Repositories action opens its GitHub token and repositories.
 
 const TABS = ["projects", "clients"] as const;
 type Tab = (typeof TABS)[number];
@@ -38,6 +50,7 @@ const LIST_CONFIG = { filters: [] } as const;
 type Editing =
   | { kind: "project"; project?: Project }
   | { kind: "client"; client?: Client }
+  | { kind: "repositories"; project: Project }
   | undefined;
 
 /** The labels of a project's settings, shared by the table and its cards. */
@@ -68,9 +81,11 @@ function EditButton({
 
 function ProjectsTable({
   onEdit,
+  onRepositories,
   onCreate,
 }: {
   onEdit: (project: Project) => void;
+  onRepositories: (project: Project) => void;
   onCreate: () => void;
 }) {
   const t = useTranslations("projects.table");
@@ -78,6 +93,10 @@ function ProjectsTable({
   const list = useListParams(LIST_CONFIG);
   const projects = useProjects(list.params);
   const clients = useClientChoices();
+  const tokens = useGitHubTokens();
+  const token = (project: Project, compact = false) => (
+    <TokenSummary credential={tokens.data?.get(project.id)} compact={compact} />
+  );
   const names = new Map(clients.data?.items.map((c) => [c.id, c.name]));
   const clientName = (project: Project) =>
     project.client_id
@@ -102,14 +121,27 @@ function ProjectsTable({
       cell: (project) => project.max_attempts,
     },
     {
+      id: "token",
+      header: t("githubToken"),
+      cell: (project) => token(project),
+    },
+    {
       id: "actions",
       header: <span className="sr-only">{t("actions")}</span>,
       align: "end",
       cell: (project) => (
         <RowActions
           name={project.name}
-          inline={1}
+          inline={2}
           actions={[
+            {
+              id: "repositories",
+              label: t("repositories"),
+              icon: FolderGit2,
+              onSelect: () => {
+                onRepositories(project);
+              },
+            },
             {
               id: "edit",
               label: t("edit"),
@@ -138,14 +170,27 @@ function ProjectsTable({
       mobileCard={(project) => ({
         title: project.name,
         value: (
-          <EditButton
-            label={t("editNamed", { name: project.name })}
-            onClick={() => {
-              onEdit(project);
-            }}
-          />
+          <div className="flex items-center gap-inline-xs">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("repositoriesNamed", { name: project.name })}
+              onClick={() => {
+                onRepositories(project);
+              }}
+            >
+              <FolderGit2 aria-hidden="true" />
+            </Button>
+            <EditButton
+              label={t("editNamed", { name: project.name })}
+              onClick={() => {
+                onEdit(project);
+              }}
+            />
+          </div>
         ),
         meta: [
+          token(project, true),
           clientName(project),
           labels.start(project),
           labels.approval(project),
@@ -305,6 +350,9 @@ export function ProjectsScreen() {
             onEdit={(project) => {
               setEditing({ kind: "project", project });
             }}
+            onRepositories={(project) => {
+              setEditing({ kind: "repositories", project });
+            }}
             onCreate={create}
           />
         </TabsContent>
@@ -321,6 +369,11 @@ export function ProjectsScreen() {
         open={editing?.kind === "project"}
         onOpenChange={onOpenChange}
         project={editing?.kind === "project" ? editing.project : undefined}
+      />
+      <RepositoriesDialog
+        open={editing?.kind === "repositories"}
+        onOpenChange={onOpenChange}
+        project={editing?.kind === "repositories" ? editing.project : undefined}
       />
       <ClientDialog
         open={editing?.kind === "client"}

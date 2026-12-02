@@ -15,6 +15,7 @@ import (
 	"github.com/biairmal/go-sdk/lib/tracer"
 	"github.com/biairmal/go-sdk/lib/validator"
 
+	"github.com/biairmal/ai-empire/server/internal/module/credential"
 	"github.com/biairmal/ai-empire/server/internal/module/project"
 )
 
@@ -46,7 +47,8 @@ type Config struct {
 
 // ModulesConfig holds one block per business module.
 type ModulesConfig struct {
-	Project project.Config `mapstructure:"project"`
+	Project    project.Config    `mapstructure:"project"`
+	Credential credential.Config `mapstructure:"credential"`
 }
 
 // ServiceConfig identifies the running service.
@@ -140,6 +142,7 @@ func (c *Config) sections() []section {
 		{"validator", c.Validator.Validate},
 		{"lifecycle", c.Lifecycle.Validate},
 		{"modules.project", c.Modules.Project.Validate},
+		{"modules.credential", c.validateCredential},
 	}
 }
 
@@ -267,6 +270,20 @@ func (c *Config) applyDefaults() {
 	if c.Authz.SuperClaim == "" {
 		c.Authz.SuperClaim = def.SuperClaim
 	}
+}
+
+// devCredentialKey is config.yaml's default credential encryption key, for
+// local setups only; production refuses it.
+const devCredentialKey = "YWktZW1waXJlLWRldi1jcmVkZW50aWFsLWtleS0zMmI=" //nolint:gosec // public dev key
+
+func (c *Config) validateCredential() error {
+	if err := c.Modules.Credential.Validate(); err != nil {
+		return err
+	}
+	if c.Service.Environment == EnvProduction && c.Modules.Credential.Crypto.EncryptionKey == devCredentialKey {
+		return errorz.BadRequest().WithMessage("crypto.encryption_key must not be the development default in production")
+	}
+	return nil
 }
 
 // devDBPassword is the throwaway password local setups use; production refuses it.

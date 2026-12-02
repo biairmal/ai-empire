@@ -389,6 +389,146 @@ export interface paths {
         };
         trace?: never;
     };
+    "/v1/credentials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List credentials
+         * @description Every credential, by project. Values are never returned. Needs empire:manage.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-array_internal_module_credential_CredentialResponse"];
+                    };
+                };
+                /** @description Missing, invalid or expired token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description No empire:manage */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description Internal error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Store a credential
+         * @description Encrypts and stores a project's GitHub token, replacing the one it had. The value is never
+         *     returned: only its last four characters and expiry. Audited. Needs empire:manage.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Request body */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["internal_module_credential.StoreRequest"];
+                };
+            };
+            responses: {
+                /** @description Replaced the earlier token */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-internal_module_credential_CredentialResponse"];
+                    };
+                };
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-internal_module_credential_CredentialResponse"];
+                    };
+                };
+                /** @description Invalid body, validation error or unknown project */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description Missing, invalid or expired token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description No empire:manage */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description Internal error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/projects": {
         parameters: {
             query?: never;
@@ -713,10 +853,172 @@ export interface paths {
         };
         trace?: never;
     };
+    "/v1/repositories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List a project's repositories
+         * @description Every repository of one project, by clone URL. Needs empire:manage.
+         */
+        get: {
+            parameters: {
+                query: {
+                    /** @description Project ID */
+                    project_id: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-array_internal_module_project_RepositoryResponse"];
+                    };
+                };
+                /** @description Missing or malformed project_id */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description Missing, invalid or expired token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description No empire:manage */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description Internal error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Add a repository
+         * @description Adds a GitHub repository to a project after an access check: a smart-HTTP info/refs request
+         *     with the project's GitHub token. A failed check is 400 ACCESS_CHECK_FAILED with the reason in
+         *     meta.fields.clone_url, and nothing is stored. Audited. Needs empire:manage.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Request body */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["internal_module_project.CreateRepositoryRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-internal_module_project_RepositoryResponse"];
+                    };
+                };
+                /** @description Validation error, unknown project, ACCESS_CHECK_FAILED */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description Missing, invalid or expired token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description No empire:manage */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description Internal error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        "internal_module_credential.CredentialResponse": {
+            created_at: string;
+            expires_at?: string;
+            id: string;
+            /** @enum {string} */
+            kind: "github_token";
+            last4: string;
+            project_id: string;
+            updated_at: string;
+            version: number;
+        };
+        "internal_module_credential.StoreRequest": {
+            expires_at?: string;
+            /** @enum {string} */
+            kind: "github_token";
+            project_id: string;
+            value: string;
+        };
         "internal_module_project.ClientPageResponse": {
             has_next?: boolean;
             has_prev?: boolean;
@@ -744,6 +1046,14 @@ export interface components {
             /** @enum {string} */
             start_mode?: "automatic" | "manual";
         };
+        "internal_module_project.CreateRepositoryRequest": {
+            check_command?: string;
+            clone_url: string;
+            default_branch: string;
+            project_id: string;
+            /** @enum {string} */
+            stack: "go-service" | "nextjs-web";
+        };
         "internal_module_project.ProjectPageResponse": {
             has_next?: boolean;
             has_prev?: boolean;
@@ -762,6 +1072,18 @@ export interface components {
             name: string;
             /** @enum {string} */
             start_mode: "automatic" | "manual";
+            updated_at: string;
+            version: number;
+        };
+        "internal_module_project.RepositoryResponse": {
+            check_command?: string;
+            clone_url: string;
+            created_at: string;
+            default_branch: string;
+            id: string;
+            project_id: string;
+            /** @enum {string} */
+            stack: "go-service" | "nextjs-web";
             updated_at: string;
             version: number;
         };
@@ -787,6 +1109,30 @@ export interface components {
         "response.BaseResponse-any": {
             code?: string;
             data?: unknown;
+            error?: unknown;
+            message?: string;
+            timestamp?: string;
+            trace_id?: string;
+        };
+        "response.BaseResponse-array_internal_module_credential_CredentialResponse": {
+            code?: string;
+            data?: components["schemas"]["internal_module_credential.CredentialResponse"][];
+            error?: unknown;
+            message?: string;
+            timestamp?: string;
+            trace_id?: string;
+        };
+        "response.BaseResponse-array_internal_module_project_RepositoryResponse": {
+            code?: string;
+            data?: components["schemas"]["internal_module_project.RepositoryResponse"][];
+            error?: unknown;
+            message?: string;
+            timestamp?: string;
+            trace_id?: string;
+        };
+        "response.BaseResponse-internal_module_credential_CredentialResponse": {
+            code?: string;
+            data?: components["schemas"]["internal_module_credential.CredentialResponse"];
             error?: unknown;
             message?: string;
             timestamp?: string;
@@ -819,6 +1165,14 @@ export interface components {
         "response.BaseResponse-internal_module_project_ProjectResponse": {
             code?: string;
             data?: components["schemas"]["internal_module_project.ProjectResponse"];
+            error?: unknown;
+            message?: string;
+            timestamp?: string;
+            trace_id?: string;
+        };
+        "response.BaseResponse-internal_module_project_RepositoryResponse": {
+            code?: string;
+            data?: components["schemas"]["internal_module_project.RepositoryResponse"];
             error?: unknown;
             message?: string;
             timestamp?: string;

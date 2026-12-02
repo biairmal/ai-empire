@@ -51,6 +51,8 @@ watch this repository's security advisories and apply the fix to each project by
 | Database reachable from outside | In Compose, Postgres listens on `127.0.0.1` only | `../deploy/compose.yaml` |
 | Container breakout | Containers run as non-root with a read-only root filesystem, all capabilities dropped and no privilege escalation | `../deploy/compose.yaml` |
 | Secrets leaking into logs | Tokens, passwords and request and response bodies are never logged | [AGENTS.md](AGENTS.md) |
+| Stored credentials leaking from the database or the API | Credential values are AES-256-GCM encrypted with a key from the environment, not the database. No owner route returns a value, only its last four characters and expiry; audit events hold neither | `internal/module/credential` |
+| A project's GitHub token sent elsewhere | A repository's clone URL must be `https://github.com/<owner>/<repo>`; the access check sends the token only there, never in a URL or an error | `internal/module/project/handler.go`, `internal/platform/github` |
 | Values leaking into traces | SQL spans record the statement text but never its arguments, so values are always bound as `$n` arguments. Span names use route patterns, never raw paths or ids | `internal/platform/database/driver.go`, [docs/PATTERNS.md](docs/PATTERNS.md#tracing) |
 | Vulnerable dependencies | `govulncheck` runs in CI (`make check`). Renovate keeps dependencies current | `Makefile`, `renovate.json` |
 
@@ -70,6 +72,9 @@ The service refuses to start in `production` with auth off. In any environment, 
       annotation).
 - [ ] `SWAGGER_ENABLED=false`, or a strong `SWAGGER_PASSWORD`.
 - [ ] `CORS_ORIGINS` lists only your real frontends.
+- [ ] `CREDENTIAL_ENCRYPTION_KEY` and `CREDENTIAL_BLIND_INDEX_KEY` are random and distinct
+      (`openssl rand -base64 32`) and kept outside the database backups. Production refuses the development key.
+      Losing the encryption key loses every stored credential.
 - [ ] `POSTGRES_PASSWORD` and `DB_PASSWORD` are random (`openssl rand -base64 32`), and `DB_SSLMODE=require` or
       stricter when Postgres is on another host.
 - [ ] Grafana (the `obs` profile) has an admin password before it is exposed beyond `127.0.0.1`.

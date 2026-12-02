@@ -1,4 +1,4 @@
-// Package project holds the owner's clients and projects.
+// Package project holds the owner's clients, projects and repositories.
 package project
 
 import (
@@ -118,3 +118,37 @@ func (p *Patch) without(cur *Project) *Patch {
 
 // empty reports whether p changes nothing.
 func (p *Patch) empty() bool { return *p == Patch{} }
+
+// Stack names the toolchain a repository is built with; it picks the image a
+// task runs in and the default check command.
+type Stack string
+
+// Stacks a repository can have.
+const (
+	StackGoService Stack = "go-service"
+	StackNextJSWeb Stack = "nextjs-web"
+)
+
+// Repo is one repository row. CheckCommand nil means the stack's own.
+type Repo struct {
+	ID            uuid.UUID
+	TenantID      uuid.UUID
+	ProjectID     uuid.UUID
+	CloneURL      string
+	DefaultBranch string
+	Stack         Stack
+	CheckCommand  *string
+	Version       int
+	CreatedAt     time.Time
+	UpdatedAt     time.Time
+}
+
+// NewRepo is a repository to add: what is inserted, and the created audit
+// event's data.
+type NewRepo struct {
+	ProjectID     uuid.UUID `json:"project_id"`
+	CloneURL      string    `json:"clone_url"`
+	DefaultBranch string    `json:"default_branch"`
+	Stack         Stack     `json:"stack"`
+	CheckCommand  *string   `json:"check_command"`
+}

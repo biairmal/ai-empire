@@ -15,6 +15,7 @@ func TestReasonStatuses(t *testing.T) {
 		ReasonPermissionNotHeld: http.StatusForbidden,
 		ReasonVersionConflict:   http.StatusConflict,
 		ReasonTooManyRows:       http.StatusBadRequest,
+		ReasonAccessCheckFailed: http.StatusBadRequest,
 	}
 	if len(want) != len(reasonCodes) {
 		t.Fatalf("test covers %d reasons, table has %d", len(want), len(reasonCodes))

@@ -102,3 +102,49 @@ func (r *UpdateProjectRequest) trim() {
 		r.Name = &name
 	}
 }
+
+// CreateRepositoryRequest is the body of POST /v1/repositories. The clone
+// URL is a GitHub HTTPS URL; check_command, when set, replaces the stack's.
+type CreateRepositoryRequest struct {
+	ProjectID     string  `json:"project_id" validate:"required,uuid"`
+	CloneURL      string  `json:"clone_url" validate:"required,max=500"`
+	DefaultBranch string  `json:"default_branch" validate:"required,max=255"`
+	Stack         string  `json:"stack" validate:"required,oneof=go-service nextjs-web"`
+	CheckCommand  *string `json:"check_command" validate:"omitnil,max=1000"`
+}
+
+// RepositoryResponse is one repository. CheckCommand is null when the
+// stack's own check command runs.
+type RepositoryResponse struct {
+	ID            string    `json:"id" validate:"required"`
+	ProjectID     string    `json:"project_id" validate:"required"`
+	CloneURL      string    `json:"clone_url" validate:"required"`
+	DefaultBranch string    `json:"default_branch" validate:"required"`
+	Stack         string    `json:"stack" validate:"required" enums:"go-service,nextjs-web"`
+	CheckCommand  *string   `json:"check_command"`
+	Version       int       `json:"version" validate:"required"`
+	CreatedAt     time.Time `json:"created_at" validate:"required"`
+	UpdatedAt     time.Time `json:"updated_at" validate:"required"`
+}
+
+func newRepositoryResponse(r *Repo) *RepositoryResponse {
+	return &RepositoryResponse{
+		ID: r.ID.String(), ProjectID: r.ProjectID.String(), CloneURL: r.CloneURL, DefaultBranch: r.DefaultBranch,
+		Stack: string(r.Stack), CheckCommand: r.CheckCommand, Version: r.Version, CreatedAt: r.CreatedAt.UTC(),
+		UpdatedAt: r.UpdatedAt.UTC(),
+	}
+}
+
+// trim drops surrounding spaces and a trailing slash, and clears a blank
+// check command so the stack's applies.
+func (r *CreateRepositoryRequest) trim() {
+	r.CloneURL = strings.TrimSuffix(strings.TrimSpace(r.CloneURL), "/")
+	r.DefaultBranch = strings.TrimSpace(r.DefaultBranch)
+	if r.CheckCommand != nil {
+		if c := strings.TrimSpace(*r.CheckCommand); c != "" {
+			r.CheckCommand = &c
+		} else {
+			r.CheckCommand = nil
+		}
+	}
+}
