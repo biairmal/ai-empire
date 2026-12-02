@@ -61,7 +61,7 @@ A self-hosted AI Empire that the owner reaches over Tailscale from a phone or la
 31. As the owner, I want to set each machine's parallel limit up to the hard maximum it reports, so that I control load without being able to overload it.
 32. As the owner, I want a limit of zero to pause a machine, so that I can stop new work on it.
 33. As the owner, I want lowering a limit to never stop running tasks, so that no work is lost.
-34. As the owner, I want a machine to claim only tasks whose stack image it has, so that tasks do not fail for missing tools.
+34. As the owner, I want a machine to claim only tasks whose stack image it has, and a queued task that no online machine can run to show why on its card and task page, so that tasks do not fail for missing tools and I know what to fix.
 35. As the owner, I want two machines to never claim the same task, so that work is never duplicated.
 36. As the owner, I want to see each machine's online state, running tasks and limits, so that I know my capacity.
 37. As the owner, I want a laptop behind home Wi-Fi to work as a machine, so that I can add capacity without opening ports.
@@ -106,7 +106,7 @@ A self-hosted AI Empire that the owner reaches over Tailscale from a phone or la
 ### Recovery and owner actions
 
 66. As the owner, I want a task whose machine disappeared returned to the queue after its lease expires, so that work continues elsewhere.
-67. As the owner, I want a task that used up three attempts to become failed and wait for me, so that a stuck task stops spending tokens.
+67. As the owner, I want a task that used up its project's attempt limit (default three) to become failed and wait for me, so that a stuck task stops spending tokens.
 68. As the owner, I want blocked tasks never restarted automatically, so that a worker never unblocks itself.
 69. As the owner, I want to resume a blocked or failed task with a note added to its brief, so that I can steer the next attempt.
 70. As the owner, I want to take over a task, finish it by hand on its branch, and mark it ready so that checks, review and the merge gate run as usual, so that I can rescue tasks myself.
@@ -155,8 +155,8 @@ A self-hosted AI Empire that the owner reaches over Tailscale from a phone or la
 
 PostgreSQL schema `app`, alongside go-identity's own schema in the same database. Every table has the template's base columns; `tenant_id` is constant.
 
-- `client`; `project` (client optional, start mode, merge approval required, default model credential); `repository` (stack, default branch, check command override).
-- `credential`: project or tenant scope; kind `github_token`, `model_subscription` or `model_api_key`; encrypted value (AES-GCM via go-sdk crypto, key from server environment, not in the database); expiry. A `model_subscription` credential cannot be attached to a project with a client, and allows one running worker at a time.
+- `client`; `project` (client optional, start mode, merge approval required, max attempts with default 3, default model credential); `repository` (stack, default branch, check command override).
+- `credential`: project, client or tenant scope. Tenant scope is only for `model_subscription`, so one subscription can serve every personal project; GitHub tokens and API keys are project or client scope. A project can use only its own credentials, its client's, or (with no client) a tenant subscription; kind `github_token`, `model_subscription` or `model_api_key`; encrypted value (AES-GCM via go-sdk crypto, key from server environment, not in the database); expiry. A `model_subscription` credential cannot be attached to a project with a client, and allows one running worker at a time.
 - `task`: repository, title, brief (plain text in phase 1), status, priority, attempt count, held by (`agent` or `owner`), run mode (`full` or `check_only`), branch, blocked reason, owner note, nullable `source_item_id` and `workflow_run_id` for phase 2.
 - `task_dependency`, `task_run` (role `developer`, `reviewer` or `check`; model; tokens; estimated cost; summary), `task_log` (chunks, pruned after 30 days), `pull_request`, `machine` (token hash, hard maximum, parallel limit, heartbeat, runtimes and stack images), `task_lease`, `approval`, `blocked_request`, `audit_event` (append-only by trigger), `outbox`.
 - A state change and its audit event are written in one transaction.
@@ -191,11 +191,12 @@ Statuses: `backlog`, `queued`, `running`, `checking`, `reviewing`, `pr_open`, `a
 
 - One transition function rejects anything not in this table.
 - A task held by the owner is never claimed for a developer run.
-- The attempt count goes up at claim; a run that ends at the usage limit gives it back. Limits: 3 attempts, 3 check retries per attempt, 2 review rounds, 60 minutes per run.
+- The attempt count goes up at claim; a run that ends at the usage limit gives it back. Limits: the project's max attempts (default 3), 3 check retries per attempt, 2 review rounds, 60 minutes per run.
 
 ### Scheduling
 
 - The queue is the `task` table. Claim runs in one transaction: lock the machine row and count live leases against its parallel limit; select queued, agent-held tasks with all dependencies `done`, a stack image the machine has, and a model credential under its running cap and not paused; order by priority then age with `FOR UPDATE SKIP LOCKED`; insert the lease, set `running`, increment attempts, write the audit event.
+- A queued task whose dependencies are done but that no online machine can take (no machine has its stack image) shows that reason on its card and task page (EX-12).
 - Parallel limit stored is `min(web app value, reported hard maximum)`.
 - Leases renew every 15 s and expire after 90 s; the scheduler reaps every 30 s. `pr_open` and `awaiting_merge` hold no lease.
 - On re-registration the machine agent reports tasks still running; the server renews or orders a stop.
@@ -253,7 +254,7 @@ Documents and items, workflows and stages, clarifying questions, editable profil
 
 ## Further Notes
 
-- **Done when:** (1) from a phone on Tailscale the owner creates a task and receives a pull request that passes its checks; (2) restarting the machine mid-task loses nothing and the task continues from its saved branch; (3) two tasks on the same repository run side by side without touching each other's files; (4) a dependent task starts only after the other's pull request is merged; (5) a task container cannot reach a host off its allowlist, and the refusal shows on the task page.
+- **Done when:** (1) from a phone on Tailscale the owner creates a task and receives a pull request that passes its checks; (2) restarting the machine mid-task loses nothing and the task continues from its saved branch; (3) two tasks on the same repository of a project using an API key run side by side without touching each other's files, while a second task on a subscription credential waits until the first ends; (4) a dependent task starts only after the other's pull request is merged; (5) a task container cannot reach a host off its allowlist, and the refusal shows on the task page.
 - **Prerequisite:** go-service-template's `fix/security/TD-01-03-p0-tech-debt` branch merged into its `main` (a human task).
 - **To verify during the build:** headless subscription sign-in in a container and the exact rate-limit fields in Claude Code's stream output; that Claude Code, Go and bun honour the proxy; that OpenTelemetry metrics flush before a short run exits (lower the export interval); go-identity single-tenant mode with web-starter's screens unchanged; both templates' CI and scripts working from subfolders; gVisor with the Go and bun builds.
 - Once the task loop works, AI Empire can take its own remaining phase-1 tickets as tasks.

@@ -9,7 +9,8 @@
 - [ ] Machine tokens are stored hashed, can be rotated and revoked, and cannot call owner routes
 - [ ] The claim runs in one transaction: limit check, queued agent-held tasks with dependencies done and a matching stack image, priority then age, `SKIP LOCKED`, lease, attempt increment, audit
 - [ ] Parallel limit is `min(web value, reported hard maximum)`; zero pauses; lowering never stops running tasks
-- [ ] Leases renew every 15 s and expire after 90 s; the scheduler reaps every 30 s, requeuing or failing on the third attempt
+- [ ] Leases renew every 15 s and expire after 90 s; the scheduler reaps every 30 s, requeuing, or failing once the project's attempt limit is reached
+- [ ] A queued task with dependencies done that no online machine can take shows why (for example, no machine has its stack image) on its card and task page (EX-12)
 - [ ] On re-registration the machine agent reports running tasks and the server renews or orders a stop
 - [ ] The machine agent calls the API through go-sdk's traced HTTP client
 - [ ] The Machines page shows online state, running tasks, hard maximum (read-only) and an editable limit

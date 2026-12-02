@@ -145,7 +145,7 @@ These would be failures even if everything else works.
 - **EX-13** Each task runs in its own container holding that task's checkout, which the worker can change, and the tools for its stack. The other repositories of the same project are included read-only at their default branch. Repositories of other projects are never included. Each stack has a recipe file (a Dockerfile); AI Empire builds the stack's image from it and rebuilds when the recipe changes. Recipes ship for the Go service stack (matching go-service-template and go-sdk v0.6.0) and the Next.js web stack (bun, matching web-starter). A new stack needs its own recipe before tasks can run on it.
 - **EX-14** Inside the container the worker can run shell commands, including tests, builds and package installs.
 - **EX-15** The container cannot reach other projects, the AI Empire database, the GitHub token or the machine's own credentials. Network access is limited to an allowlist (ADR 0001, ADR 0004).
-- **EX-16** Credentials are stored encrypted per client or project. A task receives only its own project's credentials.
+- **EX-16** Credentials are stored encrypted per client or project; the owner's subscription credential may also be stored once for all personal projects. A task receives only its own project's or its client's credentials, or for a personal project the owner's subscription.
 
 ### Path of a coding task
 
