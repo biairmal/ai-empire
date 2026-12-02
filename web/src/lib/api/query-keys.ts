@@ -49,6 +49,8 @@ export const queryKeys = {
   },
   clients: {
     all: ["clients"] as const,
+    list: (params: ListParams) => ["clients", params] as const,
+    choices: ["clients", "choices"] as const,
   },
   projects: {
     all: ["projects"] as const,

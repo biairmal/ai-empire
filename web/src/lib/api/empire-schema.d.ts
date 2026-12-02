@@ -220,7 +220,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get a client */
+        /**
+         * Get a client
+         * @description One client. Needs empire:manage.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -287,7 +290,8 @@ export interface paths {
         head?: never;
         /**
          * Rename a client
-         * @description If-Match carries the version read last; a stale one is 409. Audited.
+         * @description If-Match carries the version read last; a stale one is 409. The same name again changes
+         *     nothing. Audited. Needs empire:manage.
          */
         patch: {
             parameters: {
@@ -463,7 +467,7 @@ export interface paths {
         /**
          * Create a project
          * @description Creates a project, personal without client_id. Defaults: manual start, merges need approval,
-         *     max_attempts 3. Audited. Needs empire:manage.
+         *     max_attempts 3 (1 to 100). Audited. Needs empire:manage.
          */
         post: {
             parameters: {
@@ -539,7 +543,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get a project */
+        /**
+         * Get a project
+         * @description One project. Needs empire:manage.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -607,7 +614,8 @@ export interface paths {
         /**
          * Update a project
          * @description Changes the fields sent; the client cannot change. If-Match carries the version read last; a
-         *     stale one is 409. Audited.
+         *     stale one is 409. Fields that already hold the value sent are not written; a body that
+         *     changes nothing returns the project unchanged. max_attempts is 1 to 100. Audited. Needs empire:manage.
          */
         patch: {
             parameters: {

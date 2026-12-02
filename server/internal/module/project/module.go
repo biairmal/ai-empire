@@ -8,14 +8,21 @@ import (
 	"github.com/biairmal/ai-empire/server/internal/platform/httpx"
 )
 
+// Deps are what project needs from internal/app.
+type Deps struct {
+	DB     *sqlkit.DB
+	V      validator.Validator
+	Tracer tracer.Tracer
+}
+
 // Module is the project feature boundary: clients and projects.
 type Module struct {
 	h *Handler
 }
 
-// New builds service → handler over db.
-func New(db *sqlkit.DB, v validator.Validator, tr tracer.Tracer) *Module {
-	return &Module{h: NewHandler(NewService(db, tr), v)}
+// New builds repository → service → handler from the modules.project block.
+func New(cfg Config, deps Deps) *Module {
+	return &Module{h: NewHandler(cfg, NewService(deps.DB, deps.Tracer), deps.V)}
 }
 
 // Register mounts /v1/clients and /v1/projects.

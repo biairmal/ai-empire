@@ -199,6 +199,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "One client. Needs empire:manage.",
                 "produces": [
                     "application/json"
                 ],
@@ -254,7 +255,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "If-Match carries the version read last; a stale one is 409. Audited.",
+                "description": "If-Match carries the version read last; a stale one is 409. The same name again changes\nnothing. Audited. Needs empire:manage.",
                 "consumes": [
                     "application/json"
                 ],
@@ -420,7 +421,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Creates a project, personal without client_id. Defaults: manual start, merges need approval,\nmax_attempts 3. Audited. Needs empire:manage.",
+                "description": "Creates a project, personal without client_id. Defaults: manual start, merges need approval,\nmax_attempts 3 (1 to 100). Audited. Needs empire:manage.",
                 "consumes": [
                     "application/json"
                 ],
@@ -483,6 +484,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "One project. Needs empire:manage.",
                 "produces": [
                     "application/json"
                 ],
@@ -538,7 +540,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Changes the fields sent; the client cannot change. If-Match carries the version read last; a\nstale one is 409. Audited.",
+                "description": "Changes the fields sent; the client cannot change. If-Match carries the version read last; a\nstale one is 409. Fields that already hold the value sent are not written; a body that\nchanges nothing returns the project unchanged. max_attempts is 1 to 100. Audited. Needs empire:manage.",
                 "consumes": [
                     "application/json"
                 ],
@@ -707,6 +709,7 @@ const docTemplate = `{
                 },
                 "max_attempts": {
                     "type": "integer",
+                    "maximum": 100,
                     "minimum": 1
                 },
                 "merge_approval_required": {
@@ -805,6 +808,7 @@ const docTemplate = `{
             "properties": {
                 "max_attempts": {
                     "type": "integer",
+                    "maximum": 100,
                     "minimum": 1
                 },
                 "merge_approval_required": {

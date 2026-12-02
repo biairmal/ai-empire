@@ -69,6 +69,10 @@ tracing:                                      # enabled + tracer.Config
   insecure: true
   sample_rate: 1.0
 
+modules:
+  project:                                    # project.Config
+    list_max_size: 100                        # cap on GET /v1/clients and /v1/projects ?size, at most 100
+
 metrics:                                      # enabled + path + metrics.Config
   enabled: ${METRICS_ENABLED:true}
   path: /metrics

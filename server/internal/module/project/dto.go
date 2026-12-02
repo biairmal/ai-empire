@@ -38,7 +38,7 @@ type CreateProjectRequest struct {
 	Name                  string  `json:"name" validate:"required,max=200"`
 	StartMode             string  `json:"start_mode" validate:"omitempty,oneof=automatic manual"`
 	MergeApprovalRequired *bool   `json:"merge_approval_required"`
-	MaxAttempts           *int    `json:"max_attempts" validate:"omitnil,min=1"`
+	MaxAttempts           *int    `json:"max_attempts" validate:"omitnil,min=1,max=100"`
 }
 
 // UpdateProjectRequest is the body of PATCH /v1/projects/{id}. Absent fields
@@ -47,7 +47,7 @@ type UpdateProjectRequest struct {
 	Name                  *string `json:"name" validate:"omitnil,min=1,max=200"`
 	StartMode             *string `json:"start_mode" validate:"omitnil,oneof=automatic manual"`
 	MergeApprovalRequired *bool   `json:"merge_approval_required"`
-	MaxAttempts           *int    `json:"max_attempts" validate:"omitnil,min=1"`
+	MaxAttempts           *int    `json:"max_attempts" validate:"omitnil,min=1,max=100"`
 }
 
 // ProjectResponse is one project. ClientID is null for a personal project.
@@ -68,7 +68,7 @@ type ProjectPageResponse = dto.PageResponse[ProjectResponse] //nolint:revive // 
 
 func newProjectResponse(p *Project) *ProjectResponse {
 	out := &ProjectResponse{
-		ID: p.ID.String(), Name: p.Name, StartMode: p.StartMode, MergeApprovalRequired: p.MergeApprovalRequired,
+		ID: p.ID.String(), Name: p.Name, StartMode: string(p.StartMode), MergeApprovalRequired: p.MergeApprovalRequired,
 		MaxAttempts: p.MaxAttempts, Version: p.Version, CreatedAt: p.CreatedAt.UTC(), UpdatedAt: p.UpdatedAt.UTC(),
 	}
 	if p.ClientID != nil {

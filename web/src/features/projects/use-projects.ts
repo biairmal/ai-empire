@@ -23,17 +23,32 @@ export type ProjectChange =
 
 export const START_MODES = ["manual", "automatic"] as const;
 
-/** A project's attempt limit when the owner sets none. */
-export const DEFAULT_MAX_ATTEMPTS = 3;
+/**
+ * What the new-project form starts with. These mirror the server's defaults
+ * (project.DefaultStartMode and friends), which apply when a field is left
+ * out; the form shows them so the owner sees what they get.
+ */
+export const PROJECT_DEFAULTS = {
+  start_mode: "manual",
+  merge_approval_required: true,
+  max_attempts: 3,
+} as const satisfies Partial<NewProject>;
+
+/** The attempt limit's bounds, as the server checks them. */
+export const ATTEMPTS_MIN = 1;
+export const ATTEMPTS_MAX = 100;
 
 /** The server's limit for a client or project name. */
 export const NAME_MAX = 200;
 
+/** The fields each list can be sorted by. */
+export const SORT_FIELDS = ["name", "created_at", "updated_at"] as const;
+
 /** How often lists refetch, so changes made elsewhere show up. */
 const LIST_REFETCH_INTERVAL = 5000;
 
-/** The page size the API allows at most; clients fit on one page. */
-const CLIENTS_PAGE_SIZE = 100;
+/** The page size the API allows at most. */
+const CHOICES_SIZE = 100;
 
 const empireApi = createServiceClient<paths>("/api/empire");
 
@@ -42,18 +57,42 @@ function ifMatch(version: number): string {
   return `"${String(version)}"`;
 }
 
-/**
- * Every client, by name, for the clients list and the project form.
- *
- * shortcut: reads the first 100 clients only; page it when an owner has more.
- */
-export function useClients() {
+/** The page, size and sort of a list query. */
+function listQuery(params: ListParams) {
+  return {
+    page: params.page,
+    size: params.size,
+    ...(params.sort ? { sort: [params.sort].flat() } : {}),
+  };
+}
+
+/** One page of clients. The previous page stays while the next loads. */
+export function useClients(params: ListParams) {
   return useQuery({
-    queryKey: queryKeys.clients.all,
+    queryKey: queryKeys.clients.list(params),
+    queryFn: () =>
+      unwrapPage(
+        empireApi.GET("/clients", { params: { query: listQuery(params) } }),
+      ),
+    staleTime: staleTimes.clients,
+    refetchInterval: LIST_REFETCH_INTERVAL,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/**
+ * Clients by name, for the project form's client select and for naming a
+ * project's client in the projects list.
+ *
+ * shortcut: reads the first 100 clients only; add a searchable select over pages when an owner has more.
+ */
+export function useClientChoices() {
+  return useQuery({
+    queryKey: queryKeys.clients.choices,
     queryFn: () =>
       unwrapPage(
         empireApi.GET("/clients", {
-          params: { query: { size: CLIENTS_PAGE_SIZE } },
+          params: { query: { size: CHOICES_SIZE } },
         }),
       ),
     staleTime: staleTimes.clients,
@@ -61,15 +100,13 @@ export function useClients() {
   });
 }
 
-/** One page of projects, by name. The previous page stays while the next loads. */
+/** One page of projects. The previous page stays while the next loads. */
 export function useProjects(params: ListParams) {
   return useQuery({
     queryKey: queryKeys.projects.list(params),
     queryFn: () =>
       unwrapPage(
-        empireApi.GET("/projects", {
-          params: { query: { page: params.page, size: params.size } },
-        }),
+        empireApi.GET("/projects", { params: { query: listQuery(params) } }),
       ),
     staleTime: staleTimes.projects,
     refetchInterval: LIST_REFETCH_INTERVAL,

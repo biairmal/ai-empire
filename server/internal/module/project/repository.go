@@ -74,7 +74,7 @@ func (r *Repository) RenameClient(ctx context.Context, id uuid.UUID, version int
 }
 
 // CreateProject inserts a project in the caller's tenant, created by the caller.
-func (r *Repository) CreateProject(ctx context.Context, p *NewProject) (*Project, error) {
+func (r *Repository) CreateProject(ctx context.Context, p *projectValues) (*Project, error) {
 	tenant, creator, err := tenantAndCaller(ctx)
 	if err != nil {
 		return nil, err

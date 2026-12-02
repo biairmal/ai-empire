@@ -33,12 +33,14 @@ import { isApiError } from "@/lib/api/errors";
 import { useErrorText } from "@/lib/api/use-error-text";
 import { useErrorToast } from "@/lib/api/use-error-toast";
 import {
-  DEFAULT_MAX_ATTEMPTS,
+  ATTEMPTS_MAX,
+  ATTEMPTS_MIN,
   NAME_MAX,
+  PROJECT_DEFAULTS,
   type Project,
   type ProjectChange,
   START_MODES,
-  useClients,
+  useClientChoices,
   useCreateProject,
   useUpdateProject,
 } from "@/features/projects/use-projects";
@@ -47,6 +49,9 @@ import {
 // is chosen once, at creation. An edit sends only the fields that changed,
 // with If-Match; on VERSION_CONFLICT the form keeps what was typed and offers
 // Reload.
+
+/** The attempt limit's bounds, for its error message. */
+const RANGE = { min: ATTEMPTS_MIN, max: ATTEMPTS_MAX };
 
 /** The client select's value for a project with no client. */
 const PERSONAL = "personal";
@@ -71,9 +76,13 @@ function initialValues(project: Project | undefined): FormValues {
   return {
     name: project?.name ?? "",
     client_id: project?.client_id ?? PERSONAL,
-    start_mode: project?.start_mode ?? "manual",
-    merge_approval_required: project?.merge_approval_required ?? true,
-    max_attempts: String(project?.max_attempts ?? DEFAULT_MAX_ATTEMPTS),
+    start_mode: project?.start_mode ?? PROJECT_DEFAULTS.start_mode,
+    merge_approval_required:
+      project?.merge_approval_required ??
+      PROJECT_DEFAULTS.merge_approval_required,
+    max_attempts: String(
+      project?.max_attempts ?? PROJECT_DEFAULTS.max_attempts,
+    ),
   };
 }
 
@@ -105,7 +114,7 @@ function ProjectForm({
   const t = useTranslations("projects.form");
   const errorText = useErrorText();
   const errorToast = useErrorToast();
-  const clients = useClients();
+  const clients = useClientChoices();
   const create = useCreateProject();
   // An edit form is only mounted with a project; the hook needs one either way.
   const update = useUpdateProject(project ?? { id: "", version: 1 });
@@ -126,7 +135,13 @@ function ProjectForm({
         max_attempts: z
           .string()
           .trim()
-          .regex(/^[1-9]\d{0,3}$/, { error: t("attemptsInvalid") }),
+          .refine(
+            (v) =>
+              /^\d+$/.test(v) &&
+              Number(v) >= ATTEMPTS_MIN &&
+              Number(v) <= ATTEMPTS_MAX,
+            { error: t("attemptsInvalid", RANGE) },
+          ),
       }),
     ),
     mode: "onTouched",
@@ -262,7 +277,12 @@ function ProjectForm({
           description={t("attemptsHint")}
           required
           render={(field) => (
-            <NumberInput {...field} min={1} max={9999} inputMode="numeric" />
+            <NumberInput
+              {...field}
+              min={ATTEMPTS_MIN}
+              max={ATTEMPTS_MAX}
+              inputMode="numeric"
+            />
           )}
         />
       </div>

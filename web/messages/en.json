@@ -107,6 +107,10 @@
   "projects": {
     "title": "Projects",
     "description": "Your projects, their settings, and the clients they belong to.",
+    "tabs": {
+      "projects": "Projects",
+      "clients": "Clients"
+    },
     "table": {
       "caption": "Projects",
       "loadFailed": "Projects could not be loaded.",
@@ -153,7 +157,7 @@
       },
       "attempts": "Attempt limit",
       "attemptsHint": "A task that fails this many times waits for you.",
-      "attemptsInvalid": "Enter a whole number, 1 or more.",
+      "attemptsInvalid": "Enter a whole number from {min} to {max}.",
       "approval": "Merges need my approval",
       "approvalHint": "Off: the server merges a task whose checks and review pass.",
       "cancel": "Cancel",
@@ -163,11 +167,14 @@
       "saved": "Project saved."
     },
     "clients": {
-      "title": "Clients",
-      "description": "Client work is kept apart from personal work and from other clients.",
+      "caption": "Clients",
       "loadFailed": "Clients could not be loaded.",
+      "name": "Name",
+      "created": "Created",
+      "createdOn": "Created {date}",
+      "actions": "Actions",
       "empty": "No clients yet",
-      "emptyBody": "Projects without a client are personal.",
+      "emptyBody": "Client work is kept apart from personal work and from other clients. Projects without a client are personal.",
       "create": "New client",
       "rename": "Rename",
       "renameNamed": "Rename {name}"

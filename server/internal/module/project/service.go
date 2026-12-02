@@ -59,8 +59,19 @@ func (s *Service) ListClients(ctx context.Context, params *listquery.ListParams)
 	return dto.NewPageResponse(rows, total, params.Page, opts.Pagination.Limit), nil
 }
 
-// RenameClient renames a client whose version is still version.
+// RenameClient renames a client whose version is still version. The same
+// name again changes nothing: no new version, no audit event.
 func (s *Service) RenameClient(ctx context.Context, id uuid.UUID, version int, name string) (*Client, error) {
+	cur, err := s.repo.GetClient(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if cur.Version != version {
+		return nil, apierr.New(apierr.ReasonVersionConflict)
+	}
+	if cur.Name == name {
+		return cur, nil
+	}
 	return audited(ctx, s, subjectClient, actionUpdated, map[string]string{"name": name}, clientID,
 		func(ctx context.Context) (*Client, error) { return s.repo.RenameClient(ctx, id, version, name) })
 }
@@ -68,7 +79,8 @@ func (s *Service) RenameClient(ctx context.Context, id uuid.UUID, version int, n
 // CreateProject stores a project. A client that is not the caller's is a 400
 // on client_id.
 func (s *Service) CreateProject(ctx context.Context, p *NewProject) (*Project, error) {
-	return audited(ctx, s, subjectProject, actionCreated, p, projectID,
+	v := p.withDefaults()
+	return audited(ctx, s, subjectProject, actionCreated, v, projectID,
 		func(ctx context.Context) (*Project, error) {
 			if p.ClientID != nil {
 				_, err := s.repo.GetClient(ctx, *p.ClientID)
@@ -79,7 +91,7 @@ func (s *Service) CreateProject(ctx context.Context, p *NewProject) (*Project, e
 					return nil, err
 				}
 			}
-			return s.repo.CreateProject(ctx, p)
+			return s.repo.CreateProject(ctx, v)
 		})
 }
 
@@ -98,10 +110,23 @@ func (s *Service) ListProjects(ctx context.Context, params *listquery.ListParams
 	return dto.NewPageResponse(rows, total, params.Page, opts.Pagination.Limit), nil
 }
 
-// UpdateProject applies p to a project whose version is still version.
+// UpdateProject applies p to a project whose version is still version. Only
+// fields that differ are written and audited; a patch that changes nothing
+// returns the project as it is, with no new version and no audit event.
 func (s *Service) UpdateProject(ctx context.Context, id uuid.UUID, version int, p *Patch) (*Project, error) {
-	return audited(ctx, s, subjectProject, actionUpdated, p, projectID,
-		func(ctx context.Context) (*Project, error) { return s.repo.UpdateProject(ctx, id, version, p) })
+	cur, err := s.repo.GetProject(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if cur.Version != version {
+		return nil, apierr.New(apierr.ReasonVersionConflict)
+	}
+	change := p.without(cur)
+	if change.empty() {
+		return cur, nil
+	}
+	return audited(ctx, s, subjectProject, actionUpdated, change, projectID,
+		func(ctx context.Context) (*Project, error) { return s.repo.UpdateProject(ctx, id, version, change) })
 }
 
 // audited runs change in a transaction and records, in the same transaction,

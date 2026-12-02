@@ -35,9 +35,9 @@ type Module interface {
 
 // buildModules constructs every module, in the order their routes are
 // registered. Adding a module adds one entry here.
-func buildModules(_ *Config, deps *Deps) []Module {
+func buildModules(cfg *Config, deps *Deps) []Module {
 	return []Module{
 		task.New(),
-		project.New(deps.DB, deps.V, deps.Tracer),
+		project.New(cfg.Modules.Project, project.Deps{DB: deps.DB, V: deps.V, Tracer: deps.Tracer}),
 	}
 }

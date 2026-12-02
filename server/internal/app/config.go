@@ -14,6 +14,8 @@ import (
 	"github.com/biairmal/go-sdk/lib/sqlkit"
 	"github.com/biairmal/go-sdk/lib/tracer"
 	"github.com/biairmal/go-sdk/lib/validator"
+
+	"github.com/biairmal/ai-empire/server/internal/module/project"
 )
 
 // Environments for ServiceConfig.Environment.
@@ -39,6 +41,12 @@ type Config struct {
 	Swagger   SwaggerConfig    `mapstructure:"swagger"`
 	Validator validator.Config `mapstructure:"validator"`
 	Lifecycle lifecycle.Config `mapstructure:"lifecycle"`
+	Modules   ModulesConfig    `mapstructure:"modules"`
+}
+
+// ModulesConfig holds one block per business module.
+type ModulesConfig struct {
+	Project project.Config `mapstructure:"project"`
 }
 
 // ServiceConfig identifies the running service.
@@ -131,6 +139,7 @@ func (c *Config) sections() []section {
 		{"swagger", c.validateSwagger},
 		{"validator", c.Validator.Validate},
 		{"lifecycle", c.Lifecycle.Validate},
+		{"modules.project", c.Modules.Project.Validate},
 	}
 }
 

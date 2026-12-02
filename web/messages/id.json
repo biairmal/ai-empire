@@ -107,6 +107,10 @@
   "projects": {
     "title": "Proyek",
     "description": "Proyek Anda, pengaturannya, dan klien pemiliknya.",
+    "tabs": {
+      "projects": "Proyek",
+      "clients": "Klien"
+    },
     "table": {
       "caption": "Proyek",
       "loadFailed": "Proyek gagal dimuat.",
@@ -153,7 +157,7 @@
       },
       "attempts": "Batas percobaan",
       "attemptsHint": "Tugas yang gagal sebanyak ini akan menunggu Anda.",
-      "attemptsInvalid": "Masukkan bilangan bulat, 1 atau lebih.",
+      "attemptsInvalid": "Masukkan bilangan bulat dari {min} sampai {max}.",
       "approval": "Merge perlu persetujuan saya",
       "approvalHint": "Mati: server me-merge tugas yang lolos pemeriksaan dan review.",
       "cancel": "Batal",
@@ -163,11 +167,14 @@
       "saved": "Proyek disimpan."
     },
     "clients": {
-      "title": "Klien",
-      "description": "Pekerjaan klien dipisahkan dari pekerjaan pribadi dan dari klien lain.",
+      "caption": "Klien",
       "loadFailed": "Klien gagal dimuat.",
+      "name": "Nama",
+      "created": "Dibuat",
+      "createdOn": "Dibuat {date}",
+      "actions": "Tindakan",
       "empty": "Belum ada klien",
-      "emptyBody": "Proyek tanpa klien bersifat pribadi.",
+      "emptyBody": "Pekerjaan klien dipisahkan dari pekerjaan pribadi dan dari klien lain. Proyek tanpa klien bersifat pribadi.",
       "create": "Klien baru",
       "rename": "Ganti nama",
       "renameNamed": "Ganti nama {name}"

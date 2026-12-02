@@ -55,7 +55,9 @@ func serveAs(t *testing.T, db *sqlkit.DB, tenant uuid.UUID) *httptest.Server {
 	})
 	rt := &httpx.Routes{Root: r}
 	r.Route("/v1", func(v1 chi.Router) { rt.API = v1 })
-	project.New(db, validator.New(validator.Config{FieldNameTag: "json"}), tracer.NewNoOp()).Register(rt)
+	project.New(project.Config{ListMaxSize: 100}, project.Deps{
+		DB: db, V: validator.New(validator.Config{FieldNameTag: "json"}), Tracer: tracer.NewNoOp(),
+	}).Register(rt)
 	return testkit.Server(t, r)
 }
 
@@ -121,6 +123,7 @@ func TestCreateProjectValidation(t *testing.T) {
 			"merge_approval_required": false, "max_attempts": 1,
 		}, http.StatusCreated},
 		{"zero attempts", map[string]any{"name": "x", "max_attempts": 0}, http.StatusBadRequest},
+		{"over 100 attempts", map[string]any{"name": "x", "max_attempts": 101}, http.StatusBadRequest},
 		{"bad start mode", map[string]any{"name": "x", "start_mode": "sometimes"}, http.StatusBadRequest},
 		{"no name", map[string]any{"name": ""}, http.StatusBadRequest},
 		{"blank name", map[string]any{"name": "   "}, http.StatusBadRequest},
@@ -227,17 +230,97 @@ func TestEditClientWithIfMatch(t *testing.T) {
 func TestAnotherTenantSeesNothing(t *testing.T) {
 	srv, db := serve(t)
 	p := createProject(t, srv)
+	c := testkit.Do[project.ClientResponse](t, srv, http.MethodPost, "/v1/clients",
+		map[string]any{"name": "Acme"}, nil).Data
 	other := serveAs(t, db, uuid.New())
-	if r := testkit.Do[any](t, other, http.MethodGet, "/v1/projects/"+p.ID, nil, nil); r.Status != http.StatusNotFound {
-		t.Errorf("other tenant GET = %d, want 404", r.Status)
+	for _, base := range []string{"/v1/projects/" + p.ID, "/v1/clients/" + c.ID} {
+		if r := testkit.Do[any](t, other, http.MethodGet, base, nil, nil); r.Status != http.StatusNotFound {
+			t.Errorf("other tenant GET %s = %d, want 404", base, r.Status)
+		}
+		if r := testkit.Do[any](t, other, http.MethodPatch, base, map[string]any{"name": "x"},
+			ifMatch(1)); r.Status != http.StatusNotFound {
+			t.Errorf("other tenant PATCH %s = %d, want 404 (not a conflict)", base, r.Status)
+		}
 	}
-	if r := testkit.Do[any](t, other, http.MethodPatch, "/v1/projects/"+p.ID, map[string]any{"name": "x"},
-		ifMatch(1)); r.Status != http.StatusNotFound {
-		t.Errorf("other tenant PATCH = %d, want 404 (not a conflict)", r.Status)
+	for _, list := range []string{"/v1/projects", "/v1/clients"} {
+		r := testkit.Do[page[any]](t, other, http.MethodGet, list, nil, nil)
+		if r.Data.Total != 0 {
+			t.Errorf("other tenant %s total = %d, want 0", list, r.Data.Total)
+		}
 	}
-	r := testkit.Do[page[project.ProjectResponse]](t, other, http.MethodGet, "/v1/projects", nil, nil)
-	if r.Data.Total != 0 {
-		t.Errorf("other tenant list total = %d, want 0", r.Data.Total)
+	got := testkit.Do[project.ClientResponse](t, srv, http.MethodGet, "/v1/clients/"+c.ID, nil, nil).Data
+	if got.Name != "Acme" {
+		t.Errorf("client after the other tenant's rename = %+v, want unchanged", got)
+	}
+}
+
+func TestEditThatChangesNothingIsNotAVersion(t *testing.T) {
+	srv, db := serve(t)
+	p := createProject(t, srv)
+	c := testkit.Do[project.ClientResponse](t, srv, http.MethodPost, "/v1/clients",
+		map[string]any{"name": "Acme"}, nil).Data
+	tests := []struct {
+		name, path string
+		body       map[string]any
+		version    int
+		want       int
+	}{
+		{
+			"same project values", "/v1/projects/" + p.ID,
+			map[string]any{"name": "Blog", "start_mode": "manual", "max_attempts": 3},
+			1, http.StatusOK,
+		},
+		{"same values on a stale version", "/v1/projects/" + p.ID, map[string]any{"name": "Blog"}, 9, http.StatusConflict},
+		{"same client name", "/v1/clients/" + c.ID, map[string]any{"name": "Acme"}, 1, http.StatusOK},
+		{"same name on a stale version", "/v1/clients/" + c.ID, map[string]any{"name": "Acme"}, 9, http.StatusConflict},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := testkit.Do[project.ClientResponse](t, srv, http.MethodPatch, tt.path, tt.body, ifMatch(tt.version))
+			if r.Status != tt.want {
+				t.Fatalf("status = %d, want %d: %s", r.Status, tt.want, r.Raw)
+			}
+			if tt.want == http.StatusOK && r.Data.Version != 1 {
+				t.Errorf("version = %d, want 1 (nothing changed)", r.Data.Version)
+			}
+		})
+	}
+	for _, id := range []string{p.ID, c.ID} {
+		if got := audits(t, db, id); len(got) != 1 {
+			t.Errorf("audit events of %s = %d, want only created", id, len(got))
+		}
+	}
+}
+
+func TestFailedAuditWriteRollsTheChangeBack(t *testing.T) {
+	srv, db := serve(t)
+	ctx := context.Background()
+	// Make the audit insert fail for one name only.
+	for _, stmt := range []string{
+		`CREATE FUNCTION fail_audit() RETURNS trigger LANGUAGE plpgsql AS $$
+		 BEGIN IF NEW.data->>'name' = 'Doomed' THEN RAISE EXCEPTION 'audit refused'; END IF; RETURN NEW; END; $$`,
+		`CREATE TRIGGER fail_audit BEFORE INSERT ON audit_event FOR EACH ROW EXECUTE FUNCTION fail_audit()`,
+	} {
+		if _, err := db.Leader().ExecContext(ctx, stmt); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Cleanup(func() {
+		_, _ = db.Leader().ExecContext(ctx, `DROP TRIGGER fail_audit ON audit_event; DROP FUNCTION fail_audit()`)
+	})
+
+	if r := testkit.Do[any](t, srv, http.MethodPost, "/v1/projects", map[string]any{"name": "Doomed"},
+		nil); r.Status != http.StatusInternalServerError {
+		t.Fatalf("create with a failing audit write = %d, want 500", r.Status)
+	}
+	p := createProject(t, srv)
+	if r := testkit.Do[any](t, srv, http.MethodPatch, "/v1/projects/"+p.ID, map[string]any{"name": "Doomed"},
+		ifMatch(1)); r.Status != http.StatusInternalServerError {
+		t.Fatalf("edit with a failing audit write = %d, want 500", r.Status)
+	}
+	list := testkit.Do[page[project.ProjectResponse]](t, srv, http.MethodGet, "/v1/projects", nil, nil).Data
+	if list.Total != 1 || list.Items[0].Name != "Blog" || list.Items[0].Version != 1 {
+		t.Errorf("projects = %+v; want only Blog, unchanged at version 1", list)
 	}
 }
 

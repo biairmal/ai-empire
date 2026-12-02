@@ -37,15 +37,15 @@ CREATE TABLE client (
 CREATE INDEX client_tenant_name ON client (tenant_id, name);
 
 -- A project with no client is personal. Its client is fixed at creation and
--- must be in the same tenant.
+-- must be in the same tenant. The service applies a new project's defaults.
 CREATE TABLE project (
     id                      uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id               uuid NOT NULL,
     client_id               uuid,
     name                    text NOT NULL,
-    start_mode              text NOT NULL DEFAULT 'manual' CHECK (start_mode IN ('automatic', 'manual')),
-    merge_approval_required boolean NOT NULL DEFAULT true,
-    max_attempts            int NOT NULL DEFAULT 3 CHECK (max_attempts >= 1),
+    start_mode              text NOT NULL CHECK (start_mode IN ('automatic', 'manual')),
+    merge_approval_required boolean NOT NULL,
+    max_attempts            int NOT NULL CHECK (max_attempts BETWEEN 1 AND 100),
     version                 int NOT NULL DEFAULT 1,
     created_at              timestamptz NOT NULL DEFAULT now(),
     updated_at              timestamptz NOT NULL DEFAULT now(),

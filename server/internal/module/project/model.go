@@ -7,15 +7,25 @@ import (
 	"github.com/google/uuid"
 )
 
+// StartMode says whether a new task starts by itself.
+type StartMode string
+
 // Start modes of a project: automatic queues a new task at once, manual
 // leaves it in the backlog until the owner starts it.
 const (
-	StartAutomatic = "automatic"
-	StartManual    = "manual"
+	StartAutomatic StartMode = "automatic"
+	StartManual    StartMode = "manual"
 )
 
-// DefaultMaxAttempts is a project's attempt limit when the owner sets none.
-const DefaultMaxAttempts = 3
+// Defaults of a new project, and the bounds of its attempt limit. The
+// service applies them; the database only checks the bounds.
+const (
+	DefaultStartMode             = StartManual
+	DefaultMergeApprovalRequired = true
+	DefaultMaxAttempts           = 3
+	MinAttempts                  = 1
+	MaxAttempts                  = 100
+)
 
 // Client groups a customer's projects so their work stays apart.
 type Client struct {
@@ -33,7 +43,7 @@ type Project struct {
 	TenantID              uuid.UUID
 	ClientID              *uuid.UUID
 	Name                  string
-	StartMode             string
+	StartMode             StartMode
 	MergeApprovalRequired bool
 	MaxAttempts           int
 	Version               int
@@ -41,21 +51,70 @@ type Project struct {
 	UpdatedAt             time.Time
 }
 
-// NewProject is what CreateProject writes, with defaults already applied.
-// Its JSON form is the audit event's data.
+// NewProject is what CreateProject is asked for. A nil or empty setting
+// takes its default.
 type NewProject struct {
+	ClientID              *uuid.UUID
+	Name                  string
+	StartMode             StartMode
+	MergeApprovalRequired *bool
+	MaxAttempts           *int
+}
+
+// projectValues is a new project with every default applied: what is
+// inserted, and the created audit event's data.
+type projectValues struct {
 	ClientID              *uuid.UUID `json:"client_id"`
 	Name                  string     `json:"name"`
-	StartMode             string     `json:"start_mode"`
+	StartMode             StartMode  `json:"start_mode"`
 	MergeApprovalRequired bool       `json:"merge_approval_required"`
 	MaxAttempts           int        `json:"max_attempts"`
 }
 
-// Patch names the columns an update writes; a nil field is left
-// untouched. Its JSON form is the audit event's data.
-type Patch struct {
-	Name                  *string `json:"name,omitempty"`
-	StartMode             *string `json:"start_mode,omitempty"`
-	MergeApprovalRequired *bool   `json:"merge_approval_required,omitempty"`
-	MaxAttempts           *int    `json:"max_attempts,omitempty"`
+// withDefaults fills the settings p leaves out.
+func (p *NewProject) withDefaults() *projectValues {
+	v := &projectValues{
+		ClientID: p.ClientID, Name: p.Name, StartMode: p.StartMode,
+		MergeApprovalRequired: DefaultMergeApprovalRequired, MaxAttempts: DefaultMaxAttempts,
+	}
+	if v.StartMode == "" {
+		v.StartMode = DefaultStartMode
+	}
+	if p.MergeApprovalRequired != nil {
+		v.MergeApprovalRequired = *p.MergeApprovalRequired
+	}
+	if p.MaxAttempts != nil {
+		v.MaxAttempts = *p.MaxAttempts
+	}
+	return v
 }
+
+// Patch names the columns an update writes; a nil field is left untouched.
+// Its JSON form is the updated audit event's data.
+type Patch struct {
+	Name                  *string    `json:"name,omitempty"`
+	StartMode             *StartMode `json:"start_mode,omitempty"`
+	MergeApprovalRequired *bool      `json:"merge_approval_required,omitempty"`
+	MaxAttempts           *int       `json:"max_attempts,omitempty"`
+}
+
+// without returns p minus the fields that already hold their value in cur.
+func (p *Patch) without(cur *Project) *Patch {
+	out := &Patch{}
+	if p.Name != nil && *p.Name != cur.Name {
+		out.Name = p.Name
+	}
+	if p.StartMode != nil && *p.StartMode != cur.StartMode {
+		out.StartMode = p.StartMode
+	}
+	if p.MergeApprovalRequired != nil && *p.MergeApprovalRequired != cur.MergeApprovalRequired {
+		out.MergeApprovalRequired = p.MergeApprovalRequired
+	}
+	if p.MaxAttempts != nil && *p.MaxAttempts != cur.MaxAttempts {
+		out.MaxAttempts = p.MaxAttempts
+	}
+	return out
+}
+
+// empty reports whether p changes nothing.
+func (p *Patch) empty() bool { return *p == Patch{} }

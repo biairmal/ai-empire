@@ -22,8 +22,9 @@ type Handler struct {
 }
 
 // NewHandler returns the client and project handlers.
-func NewHandler(svc *Service, v validator.Validator) *Handler {
+func NewHandler(cfg Config, svc *Service, v validator.Validator) *Handler {
 	return &Handler{svc: svc, v: v, list: listquery.ListParseConfig{
+		MaxSize:           cfg.ListMaxSize,
 		AllowedSortFields: []string{"name", "created_at", "updated_at"},
 	}}
 }
@@ -102,6 +103,7 @@ func (h *Handler) listClients(r *http.Request) (any, error) {
 // getClient answers GET /v1/clients/{id}.
 //
 //	@Summary     Get a client
+//	@Description One client. Needs empire:manage.
 //	@Tags        clients
 //	@Produce     json
 //	@Param       id path string true "Client ID"
@@ -127,7 +129,8 @@ func (h *Handler) getClient(r *http.Request) (any, error) {
 // updateClient answers PATCH /v1/clients/{id} with the renamed client.
 //
 //	@Summary     Rename a client
-//	@Description If-Match carries the version read last; a stale one is 409. Audited.
+//	@Description If-Match carries the version read last; a stale one is 409. The same name again changes
+//	@Description nothing. Audited. Needs empire:manage.
 //	@Tags        clients
 //	@Accept      json
 //	@Produce     json
@@ -168,7 +171,7 @@ func (h *Handler) updateClient(r *http.Request) (any, error) {
 //
 //	@Summary     Create a project
 //	@Description Creates a project, personal without client_id. Defaults: manual start, merges need approval,
-//	@Description max_attempts 3. Audited. Needs empire:manage.
+//	@Description max_attempts 3 (1 to 100). Audited. Needs empire:manage.
 //	@Tags        projects
 //	@Accept      json
 //	@Produce     json
@@ -186,16 +189,8 @@ func (h *Handler) createProject(r *http.Request) (any, error) {
 		return nil, err
 	}
 	p := &NewProject{
-		Name: in.Name, StartMode: in.StartMode, MergeApprovalRequired: true, MaxAttempts: DefaultMaxAttempts,
-	}
-	if p.StartMode == "" {
-		p.StartMode = StartManual
-	}
-	if in.MergeApprovalRequired != nil {
-		p.MergeApprovalRequired = *in.MergeApprovalRequired
-	}
-	if in.MaxAttempts != nil {
-		p.MaxAttempts = *in.MaxAttempts
+		Name: in.Name, StartMode: StartMode(in.StartMode), MergeApprovalRequired: in.MergeApprovalRequired,
+		MaxAttempts: in.MaxAttempts,
 	}
 	if in.ClientID != nil {
 		id := uuid.MustParse(*in.ClientID) // validated as a UUID above
@@ -239,6 +234,7 @@ func (h *Handler) listProjects(r *http.Request) (any, error) {
 // getProject answers GET /v1/projects/{id}.
 //
 //	@Summary     Get a project
+//	@Description One project. Needs empire:manage.
 //	@Tags        projects
 //	@Produce     json
 //	@Param       id path string true "Project ID"
@@ -265,7 +261,8 @@ func (h *Handler) getProject(r *http.Request) (any, error) {
 //
 //	@Summary     Update a project
 //	@Description Changes the fields sent; the client cannot change. If-Match carries the version read last; a
-//	@Description stale one is 409. Audited.
+//	@Description stale one is 409. Fields that already hold the value sent are not written; a body that
+//	@Description changes nothing returns the project unchanged. max_attempts is 1 to 100. Audited. Needs empire:manage.
 //	@Tags        projects
 //	@Accept      json
 //	@Produce     json
@@ -298,9 +295,12 @@ func (h *Handler) updateProject(r *http.Request) (any, error) {
 	if in == (UpdateProjectRequest{}) {
 		return nil, errorz.BadRequest().WithMessage("body must set at least one field")
 	}
-	p, err := h.svc.UpdateProject(r.Context(), id, version, &Patch{
-		Name: in.Name, StartMode: in.StartMode, MergeApprovalRequired: in.MergeApprovalRequired, MaxAttempts: in.MaxAttempts,
-	})
+	patch := &Patch{Name: in.Name, MergeApprovalRequired: in.MergeApprovalRequired, MaxAttempts: in.MaxAttempts}
+	if in.StartMode != nil {
+		mode := StartMode(*in.StartMode)
+		patch.StartMode = &mode
+	}
+	p, err := h.svc.UpdateProject(r.Context(), id, version, patch)
 	if err != nil {
 		return nil, err
 	}

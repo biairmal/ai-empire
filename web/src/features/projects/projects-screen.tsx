@@ -1,7 +1,8 @@
 "use client";
 
 import { Briefcase, FolderKanban, Pencil, Plus } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { usePathname, useRouter } from "next/navigation";
+import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import {
   DataTable,
@@ -10,23 +11,27 @@ import {
 import { RowActions } from "@/components/data-table/row-actions";
 import { useListParams } from "@/components/data-table/use-list-params";
 import { EmptyState } from "@/components/feedback/empty-state";
-import { ErrorState } from "@/components/feedback/error-state";
-import { SkeletonBar } from "@/components/feedback/page-skeleton";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useUrlTab } from "@/lib/use-url-tab";
 import { ClientDialog } from "@/features/projects/client-dialog";
 import { ProjectDialog } from "@/features/projects/project-dialog";
 import {
   type Client,
   type Project,
+  useClientChoices,
   useClients,
   useProjects,
 } from "@/features/projects/use-projects";
 
-// The Projects page: every project with its settings, and the clients that
-// group them. A table from 640px and cards below. New project and New client
-// open dialogs; a row's Edit opens the same dialog for that row.
+// The Projects page: a Projects tab with every project and its settings, and
+// a Clients tab with the clients that group them. Each tab is a list whose
+// page and sort live in the URL; switching tabs starts the other list fresh.
+// A table from 640px and cards below. New and Edit open dialogs.
+
+const TABS = ["projects", "clients"] as const;
+type Tab = (typeof TABS)[number];
 
 const LIST_CONFIG = { filters: [] } as const;
 
@@ -35,44 +40,61 @@ type Editing =
   | { kind: "client"; client?: Client }
   | undefined;
 
+/** The labels of a project's settings, shared by the table and its cards. */
+function useSettingLabels() {
+  const t = useTranslations("projects.table");
+  return {
+    start: (project: Project) => t(`startModes.${project.start_mode}`),
+    approval: (project: Project) =>
+      project.merge_approval_required ? t("approvalOn") : t("approvalOff"),
+    attempts: (project: Project) =>
+      t("attempts", { count: project.max_attempts }),
+  };
+}
+
+function EditButton({
+  label,
+  onClick,
+}: {
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <Button variant="ghost" size="icon-sm" aria-label={label} onClick={onClick}>
+      <Pencil aria-hidden="true" />
+    </Button>
+  );
+}
+
 function ProjectsTable({
-  clientName,
   onEdit,
   onCreate,
 }: {
-  clientName: (project: Project) => string;
   onEdit: (project: Project) => void;
   onCreate: () => void;
 }) {
   const t = useTranslations("projects.table");
+  const labels = useSettingLabels();
   const list = useListParams(LIST_CONFIG);
   const projects = useProjects(list.params);
-
-  const settings = (project: Project) => [
-    t(`startModes.${project.start_mode}`),
-    project.merge_approval_required ? t("approvalOn") : t("approvalOff"),
-    t("attempts", { count: project.max_attempts }),
-  ];
+  const clients = useClientChoices();
+  const names = new Map(clients.data?.items.map((c) => [c.id, c.name]));
+  const clientName = (project: Project) =>
+    project.client_id
+      ? (names.get(project.client_id) ?? t("unknownClient"))
+      : t("personal");
 
   const columns: DataTableColumn<Project>[] = [
     {
       id: "name",
       header: t("name"),
       identity: true,
+      sortField: "name",
       cell: (project) => <span className="font-medium">{project.name}</span>,
     },
     { id: "client", header: t("client"), cell: clientName },
-    {
-      id: "start",
-      header: t("startMode"),
-      cell: (project) => t(`startModes.${project.start_mode}`),
-    },
-    {
-      id: "approval",
-      header: t("approval"),
-      cell: (project) =>
-        project.merge_approval_required ? t("approvalOn") : t("approvalOff"),
-    },
+    { id: "start", header: t("startMode"), cell: labels.start },
+    { id: "approval", header: t("approval"), cell: labels.approval },
     {
       id: "attempts",
       header: t("maxAttempts"),
@@ -109,23 +131,26 @@ function ProjectsTable({
       getRowId={(project) => project.id}
       caption={t("caption")}
       errorTitle={t("loadFailed")}
+      sort={list.params.sort}
+      onSortChange={list.setSort}
       onPageChange={list.setPage}
       onSizeChange={list.setSize}
       mobileCard={(project) => ({
         title: project.name,
         value: (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t("editNamed", { name: project.name })}
+          <EditButton
+            label={t("editNamed", { name: project.name })}
             onClick={() => {
               onEdit(project);
             }}
-          >
-            <Pencil aria-hidden="true" />
-          </Button>
+          />
         ),
-        meta: [clientName(project), ...settings(project)],
+        meta: [
+          clientName(project),
+          labels.start(project),
+          labels.approval(project),
+          labels.attempts(project),
+        ],
       })}
       empty={
         <EmptyState
@@ -144,7 +169,7 @@ function ProjectsTable({
   );
 }
 
-function ClientsCard({
+function ClientsTable({
   onEdit,
   onCreate,
 }: {
@@ -152,79 +177,106 @@ function ClientsCard({
   onCreate: () => void;
 }) {
   const t = useTranslations("projects.clients");
-  const clients = useClients();
+  const format = useFormatter();
+  const list = useListParams(LIST_CONFIG);
+  const clients = useClients(list.params);
+  const created = (client: Client) =>
+    format.dateTime(new Date(client.created_at), { dateStyle: "medium" });
 
-  let body: React.ReactNode;
-  if (clients.isPending) {
-    body = <SkeletonBar className="h-10 w-full" />;
-  } else if (clients.isError) {
-    body = (
-      <ErrorState
-        title={t("loadFailed")}
-        error={clients.error}
-        onRetry={() => void clients.refetch()}
-      />
-    );
-  } else if (clients.data.items.length === 0) {
-    body = (
-      <EmptyState
-        icon={Briefcase}
-        title={t("empty")}
-        description={t("emptyBody")}
-      />
-    );
-  } else {
-    body = (
-      <ul className="flex flex-col divide-y divide-border">
-        {clients.data.items.map((client) => (
-          <li
-            key={client.id}
-            className="flex min-h-11 items-center justify-between gap-3 py-1"
-          >
-            <span className="min-w-0 truncate text-body">{client.name}</span>
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-label={t("renameNamed", { name: client.name })}
-              onClick={() => {
+  const columns: DataTableColumn<Client>[] = [
+    {
+      id: "name",
+      header: t("name"),
+      identity: true,
+      sortField: "name",
+      cell: (client) => <span className="font-medium">{client.name}</span>,
+    },
+    {
+      id: "created",
+      header: t("created"),
+      align: "end",
+      sortField: "created_at",
+      cell: created,
+    },
+    {
+      id: "actions",
+      header: <span className="sr-only">{t("actions")}</span>,
+      align: "end",
+      cell: (client) => (
+        <RowActions
+          name={client.name}
+          inline={1}
+          actions={[
+            {
+              id: "rename",
+              label: t("rename"),
+              icon: Pencil,
+              onSelect: () => {
                 onEdit(client);
-              }}
-            >
-              <Pencil aria-hidden="true" />
-              {t("rename")}
-            </Button>
-          </li>
-        ))}
-      </ul>
-    );
-  }
+              },
+            },
+          ]}
+        />
+      ),
+    },
+  ];
 
   return (
-    <Card
-      title={t("title")}
-      description={t("description")}
-      action={
-        <Button variant="outline" size="sm" onClick={onCreate}>
-          <Plus aria-hidden="true" />
-          {t("create")}
-        </Button>
+    <DataTable
+      columns={columns}
+      query={clients}
+      getRowId={(client) => client.id}
+      caption={t("caption")}
+      errorTitle={t("loadFailed")}
+      sort={list.params.sort}
+      onSortChange={list.setSort}
+      onPageChange={list.setPage}
+      onSizeChange={list.setSize}
+      mobileCard={(client) => ({
+        title: client.name,
+        value: (
+          <EditButton
+            label={t("renameNamed", { name: client.name })}
+            onClick={() => {
+              onEdit(client);
+            }}
+          />
+        ),
+        meta: [t("createdOn", { date: created(client) })],
+      })}
+      empty={
+        <EmptyState
+          icon={Briefcase}
+          title={t("empty")}
+          description={t("emptyBody")}
+          action={
+            <Button onClick={onCreate}>
+              <Plus aria-hidden="true" />
+              {t("create")}
+            </Button>
+          }
+        />
       }
-    >
-      {body}
-    </Card>
+    />
   );
 }
 
 export function ProjectsScreen() {
   const t = useTranslations("projects");
-  const clients = useClients();
+  const router = useRouter();
+  const pathname = usePathname();
+  const [tab] = useUrlTab<Tab>("tab", TABS);
   const [editing, setEditing] = useState<Editing>();
 
-  const names = new Map(clients.data?.items.map((c) => [c.id, c.name]));
-  const clientName = (project: Project) =>
-    project.client_id
-      ? (names.get(project.client_id) ?? t("table.unknownClient"))
-      : t("table.personal");
+  // A new tab drops the other list's page and sort from the URL.
+  const switchTab = (value: string) => {
+    router.replace(value === "clients" ? `${pathname}?tab=clients` : pathname, {
+      scroll: false,
+    });
+  };
+  const create = () => {
+    setEditing(tab === "clients" ? { kind: "client" } : { kind: "project" });
+  };
   const onOpenChange = (open: boolean) => {
     if (!open) {
       setEditing(undefined);
@@ -237,33 +289,34 @@ export function ProjectsScreen() {
         title={t("title")}
         description={t("description")}
         action={
-          <Button
-            onClick={() => {
-              setEditing({ kind: "project" });
-            }}
-          >
+          <Button onClick={create}>
             <Plus aria-hidden="true" />
-            {t("table.create")}
+            {tab === "clients" ? t("clients.create") : t("table.create")}
           </Button>
         }
       />
-      <ProjectsTable
-        clientName={clientName}
-        onEdit={(project) => {
-          setEditing({ kind: "project", project });
-        }}
-        onCreate={() => {
-          setEditing({ kind: "project" });
-        }}
-      />
-      <ClientsCard
-        onEdit={(client) => {
-          setEditing({ kind: "client", client });
-        }}
-        onCreate={() => {
-          setEditing({ kind: "client" });
-        }}
-      />
+      <Tabs value={tab} onValueChange={switchTab}>
+        <TabsList>
+          <TabsTrigger value="projects">{t("tabs.projects")}</TabsTrigger>
+          <TabsTrigger value="clients">{t("tabs.clients")}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="projects" className="pt-4">
+          <ProjectsTable
+            onEdit={(project) => {
+              setEditing({ kind: "project", project });
+            }}
+            onCreate={create}
+          />
+        </TabsContent>
+        <TabsContent value="clients" className="pt-4">
+          <ClientsTable
+            onEdit={(client) => {
+              setEditing({ kind: "client", client });
+            }}
+            onCreate={create}
+          />
+        </TabsContent>
+      </Tabs>
       <ProjectDialog
         open={editing?.kind === "project"}
         onOpenChange={onOpenChange}
