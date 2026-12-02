@@ -1,0 +1,137 @@
+package project
+
+import (
+	"context"
+	"errors"
+
+	"github.com/biairmal/go-sdk/lib/common/dto"
+	"github.com/biairmal/go-sdk/lib/errorz"
+	"github.com/biairmal/go-sdk/lib/sqlkit"
+	"github.com/biairmal/go-sdk/lib/tracer"
+	"github.com/google/uuid"
+
+	"github.com/biairmal/ai-empire/server/internal/platform/apierr"
+	"github.com/biairmal/ai-empire/server/internal/platform/audit"
+	"github.com/biairmal/ai-empire/server/internal/platform/database"
+	"github.com/biairmal/ai-empire/server/internal/platform/listquery"
+	"github.com/biairmal/ai-empire/server/internal/platform/tracing"
+)
+
+// Audit subjects and actions.
+const (
+	subjectClient  = "client"
+	subjectProject = "project"
+	actionCreated  = "created"
+	actionUpdated  = "updated"
+)
+
+// Service holds the client and project rules. Every change and its audit
+// event commit in one transaction.
+type Service struct {
+	db   *sqlkit.DB
+	repo *Repository
+	tr   tracer.Tracer
+}
+
+// NewService returns a Service over db, starting spans with tr.
+func NewService(db *sqlkit.DB, tr tracer.Tracer) *Service {
+	return &Service{db: db, repo: NewRepository(db), tr: tr}
+}
+
+// CreateClient stores a client.
+func (s *Service) CreateClient(ctx context.Context, name string) (*Client, error) {
+	return audited(ctx, s, subjectClient, actionCreated, map[string]string{"name": name}, clientID,
+		func(ctx context.Context) (*Client, error) { return s.repo.CreateClient(ctx, name) })
+}
+
+// GetClient returns one client.
+func (s *Service) GetClient(ctx context.Context, id uuid.UUID) (*Client, error) {
+	return s.repo.GetClient(ctx, id)
+}
+
+// ListClients returns one page of clients, by name unless params sort.
+func (s *Service) ListClients(ctx context.Context, params *listquery.ListParams) (*dto.PageResponse[Client], error) {
+	opts := listquery.ToListOptions(params)
+	rows, total, err := s.repo.ListClients(ctx, opts)
+	if err != nil {
+		return nil, err
+	}
+	return dto.NewPageResponse(rows, total, params.Page, opts.Pagination.Limit), nil
+}
+
+// RenameClient renames a client whose version is still version.
+func (s *Service) RenameClient(ctx context.Context, id uuid.UUID, version int, name string) (*Client, error) {
+	return audited(ctx, s, subjectClient, actionUpdated, map[string]string{"name": name}, clientID,
+		func(ctx context.Context) (*Client, error) { return s.repo.RenameClient(ctx, id, version, name) })
+}
+
+// CreateProject stores a project. A client that is not the caller's is a 400
+// on client_id.
+func (s *Service) CreateProject(ctx context.Context, p *NewProject) (*Project, error) {
+	return audited(ctx, s, subjectProject, actionCreated, p, projectID,
+		func(ctx context.Context) (*Project, error) {
+			if p.ClientID != nil {
+				_, err := s.repo.GetClient(ctx, *p.ClientID)
+				if errors.Is(err, errorz.ErrNotFound) {
+					return nil, badField("client_id", "no such client")
+				}
+				if err != nil {
+					return nil, err
+				}
+			}
+			return s.repo.CreateProject(ctx, p)
+		})
+}
+
+// GetProject returns one project.
+func (s *Service) GetProject(ctx context.Context, id uuid.UUID) (*Project, error) {
+	return s.repo.GetProject(ctx, id)
+}
+
+// ListProjects returns one page of projects, by name unless params sort.
+func (s *Service) ListProjects(ctx context.Context, params *listquery.ListParams) (*dto.PageResponse[Project], error) {
+	opts := listquery.ToListOptions(params)
+	rows, total, err := s.repo.ListProjects(ctx, opts)
+	if err != nil {
+		return nil, err
+	}
+	return dto.NewPageResponse(rows, total, params.Page, opts.Pagination.Limit), nil
+}
+
+// UpdateProject applies p to a project whose version is still version.
+func (s *Service) UpdateProject(ctx context.Context, id uuid.UUID, version int, p *Patch) (*Project, error) {
+	return audited(ctx, s, subjectProject, actionUpdated, p, projectID,
+		func(ctx context.Context) (*Project, error) { return s.repo.UpdateProject(ctx, id, version, p) })
+}
+
+// audited runs change in a transaction and records, in the same transaction,
+// that the owner did action to the row change returns (named by id), with
+// data. A failed change or audit write rolls both back.
+func audited[T any](
+	ctx context.Context, s *Service, subject, action string, data any, id func(*T) uuid.UUID,
+	change func(ctx context.Context) (*T, error),
+) (_ *T, err error) {
+	ctx, span := s.tr.Start(ctx, "project."+subject+"."+action)
+	defer func() { tracing.End(span, err) }()
+
+	var out *T
+	err = database.WithTx(ctx, s.db, func(ctx context.Context) error {
+		var err error
+		if out, err = change(ctx); err != nil {
+			return err
+		}
+		return audit.Owner(ctx, s.db, subject, id(out), action, data)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func clientID(c *Client) uuid.UUID   { return c.ID }
+func projectID(p *Project) uuid.UUID { return p.ID }
+
+// badField is a 400 naming one field in meta.fields.
+func badField(field, msg string) error {
+	return errorz.BadRequest().WithMessage(field+": "+msg).WithMeta(apierr.MetaFields, map[string]string{field: msg})
+}

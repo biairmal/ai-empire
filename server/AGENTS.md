@@ -18,7 +18,8 @@ guides (adding a module or a migration) live.
 |---|---|
 | `cmd/server` | One binary: `serve` (default), `scheduler`, `migrate`. The smoke test drives the built binary |
 | `internal/app` | Config and its validation table, dependency wiring (`buildModules` in `module.go`), middleware chain, route groups (every `/v1` route but `/v1/internal` needs `empire:manage`), scheduler, lifecycle, the service token for identity, adapters for module ports |
-| `internal/module/<name>` | One feature boundary each (`task` holds the board): `module.go`, `config.go`, `dto.go`, `handler.go`, `service.go`, `repository.go`, `model.go`. Helpers used by one module are its subpackages |
+| `internal/module/<name>` | One feature boundary each (`task` holds the board, `project` clients and projects): `module.go`, `config.go`, `dto.go`, `handler.go`, `service.go`, `repository.go`, `model.go`. Helpers used by one module are its subpackages |
+| `internal/platform/audit` | The append-only audit log, written in the caller's transaction |
 | `internal/platform/apierr` | Error reasons the API returns (`PERMISSION_NOT_HELD`, `VERSION_CONFLICT`) |
 | `internal/platform/clock` | Time source; tests use `testkit.NewClock` |
 | `internal/platform/database` | pgx driver, migrations, `WithTx`, advisory lock, outbox |

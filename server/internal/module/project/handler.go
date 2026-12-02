@@ -1,0 +1,326 @@
+package project
+
+import (
+	"net/http"
+
+	"github.com/biairmal/go-sdk/lib/errorz"
+	"github.com/biairmal/go-sdk/lib/httpkit/response"
+	"github.com/biairmal/go-sdk/lib/validator"
+	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
+
+	"github.com/biairmal/ai-empire/server/internal/platform/httpx"
+	"github.com/biairmal/ai-empire/server/internal/platform/listquery"
+)
+
+// Handler is the HTTP side of clients and projects. The owner group already
+// checks empire:manage.
+type Handler struct {
+	svc  *Service
+	v    validator.Validator
+	list listquery.ListParseConfig
+}
+
+// NewHandler returns the client and project handlers.
+func NewHandler(svc *Service, v validator.Validator) *Handler {
+	return &Handler{svc: svc, v: v, list: listquery.ListParseConfig{
+		AllowedSortFields: []string{"name", "created_at", "updated_at"},
+	}}
+}
+
+// RegisterClients mounts /v1/clients.
+func (h *Handler) RegisterClients(r chi.Router) {
+	r.Post("/", httpx.Handle(h.createClient))
+	r.Get("/", httpx.Handle(h.listClients))
+	r.Get("/{id}", httpx.Handle(h.getClient))
+	r.Patch("/{id}", httpx.Handle(h.updateClient))
+}
+
+// RegisterProjects mounts /v1/projects.
+func (h *Handler) RegisterProjects(r chi.Router) {
+	r.Post("/", httpx.Handle(h.createProject))
+	r.Get("/", httpx.Handle(h.listProjects))
+	r.Get("/{id}", httpx.Handle(h.getProject))
+	r.Patch("/{id}", httpx.Handle(h.updateProject))
+}
+
+// createClient answers POST /v1/clients with 201 and the new client.
+//
+//	@Summary     Create a client
+//	@Description Creates a client. Audited. Needs empire:manage.
+//	@Tags        clients
+//	@Accept      json
+//	@Produce     json
+//	@Param       body body project.ClientRequest true "Request body"
+//	@Security    BearerAuth
+//	@Success     201 {object} response.BaseResponse[project.ClientResponse]
+//	@Failure     400 {object} response.BaseResponse[any] "Invalid body or validation error (meta.fields)"
+//	@Failure     401 {object} response.BaseResponse[any] "Missing, invalid or expired token"
+//	@Failure     403 {object} response.BaseResponse[any] "No empire:manage"
+//	@Failure     500 {object} response.BaseResponse[any] "Internal error"
+//	@Router      /v1/clients [post]
+func (h *Handler) createClient(r *http.Request) (any, error) {
+	var in ClientRequest
+	if err := h.decode(r, &in); err != nil {
+		return nil, err
+	}
+	c, err := h.svc.CreateClient(r.Context(), in.Name)
+	if err != nil {
+		return nil, err
+	}
+	return &response.Success{HTTPStatusCode: http.StatusCreated, Data: newClientResponse(c)}, nil
+}
+
+// listClients answers GET /v1/clients with one page of clients.
+//
+//	@Summary     List clients
+//	@Description One page of clients. Sortable: name, created_at, updated_at; default name. Needs empire:manage.
+//	@Tags        clients
+//	@Produce     json
+//	@Param       page query int      false "Page, 1-based"
+//	@Param       size query int      false "Page size, max 100"
+//	@Param       sort query []string false "field,ASC|DESC; repeatable" collectionFormat(multi)
+//	@Security    BearerAuth
+//	@Success     200 {object} response.BaseResponse[project.ClientPageResponse]
+//	@Failure     400 {object} response.BaseResponse[any] "Unknown key, bad page, size or sort"
+//	@Failure     401 {object} response.BaseResponse[any] "Missing, invalid or expired token"
+//	@Failure     403 {object} response.BaseResponse[any] "No empire:manage"
+//	@Failure     500 {object} response.BaseResponse[any] "Internal error"
+//	@Router      /v1/clients [get]
+func (h *Handler) listClients(r *http.Request) (any, error) {
+	params, err := listquery.ParseListParams(r.URL.Query(), &h.list)
+	if err != nil {
+		return nil, err
+	}
+	page, err := h.svc.ListClients(r.Context(), params)
+	if err != nil {
+		return nil, err
+	}
+	return pageOf(page, newClientResponse), nil
+}
+
+// getClient answers GET /v1/clients/{id}.
+//
+//	@Summary     Get a client
+//	@Tags        clients
+//	@Produce     json
+//	@Param       id path string true "Client ID"
+//	@Security    BearerAuth
+//	@Success     200 {object} response.BaseResponse[project.ClientResponse]
+//	@Failure     401 {object} response.BaseResponse[any] "Missing, invalid or expired token"
+//	@Failure     403 {object} response.BaseResponse[any] "No empire:manage"
+//	@Failure     404 {object} response.BaseResponse[any] "No such client"
+//	@Failure     500 {object} response.BaseResponse[any] "Internal error"
+//	@Router      /v1/clients/{id} [get]
+func (h *Handler) getClient(r *http.Request) (any, error) {
+	id, err := pathID(r)
+	if err != nil {
+		return nil, err
+	}
+	c, err := h.svc.GetClient(r.Context(), id)
+	if err != nil {
+		return nil, err
+	}
+	return newClientResponse(c), nil
+}
+
+// updateClient answers PATCH /v1/clients/{id} with the renamed client.
+//
+//	@Summary     Rename a client
+//	@Description If-Match carries the version read last; a stale one is 409. Audited.
+//	@Tags        clients
+//	@Accept      json
+//	@Produce     json
+//	@Param       id       path   string                true "Client ID"
+//	@Param       If-Match header string                true "Version, e.g. \"3\""
+//	@Param       body     body   project.ClientRequest true "New name"
+//	@Security    BearerAuth
+//	@Success     200 {object} response.BaseResponse[project.ClientResponse]
+//	@Failure     400 {object} response.BaseResponse[any] "Invalid body or validation error (meta.fields)"
+//	@Failure     401 {object} response.BaseResponse[any] "Missing, invalid or expired token"
+//	@Failure     403 {object} response.BaseResponse[any] "No empire:manage"
+//	@Failure     404 {object} response.BaseResponse[any] "No such client"
+//	@Failure     409 {object} response.BaseResponse[any] "VERSION_CONFLICT"
+//	@Failure     428 {object} response.BaseResponse[any] "No If-Match"
+//	@Failure     500 {object} response.BaseResponse[any] "Internal error"
+//	@Router      /v1/clients/{id} [patch]
+func (h *Handler) updateClient(r *http.Request) (any, error) {
+	id, err := pathID(r)
+	if err != nil {
+		return nil, err
+	}
+	version, err := httpx.Version(r, nil)
+	if err != nil {
+		return nil, err
+	}
+	var in ClientRequest
+	if err := h.decode(r, &in); err != nil {
+		return nil, err
+	}
+	c, err := h.svc.RenameClient(r.Context(), id, version, in.Name)
+	if err != nil {
+		return nil, err
+	}
+	return newClientResponse(c), nil
+}
+
+// createProject answers POST /v1/projects with 201 and the new project.
+//
+//	@Summary     Create a project
+//	@Description Creates a project, personal without client_id. Defaults: manual start, merges need approval,
+//	@Description max_attempts 3. Audited. Needs empire:manage.
+//	@Tags        projects
+//	@Accept      json
+//	@Produce     json
+//	@Param       body body project.CreateProjectRequest true "Request body"
+//	@Security    BearerAuth
+//	@Success     201 {object} response.BaseResponse[project.ProjectResponse]
+//	@Failure     400 {object} response.BaseResponse[any] "Invalid body, validation error or unknown client (meta.fields)"
+//	@Failure     401 {object} response.BaseResponse[any] "Missing, invalid or expired token"
+//	@Failure     403 {object} response.BaseResponse[any] "No empire:manage"
+//	@Failure     500 {object} response.BaseResponse[any] "Internal error"
+//	@Router      /v1/projects [post]
+func (h *Handler) createProject(r *http.Request) (any, error) {
+	var in CreateProjectRequest
+	if err := h.decode(r, &in); err != nil {
+		return nil, err
+	}
+	p := &NewProject{
+		Name: in.Name, StartMode: in.StartMode, MergeApprovalRequired: true, MaxAttempts: DefaultMaxAttempts,
+	}
+	if p.StartMode == "" {
+		p.StartMode = StartManual
+	}
+	if in.MergeApprovalRequired != nil {
+		p.MergeApprovalRequired = *in.MergeApprovalRequired
+	}
+	if in.MaxAttempts != nil {
+		p.MaxAttempts = *in.MaxAttempts
+	}
+	if in.ClientID != nil {
+		id := uuid.MustParse(*in.ClientID) // validated as a UUID above
+		p.ClientID = &id
+	}
+	out, err := h.svc.CreateProject(r.Context(), p)
+	if err != nil {
+		return nil, err
+	}
+	return &response.Success{HTTPStatusCode: http.StatusCreated, Data: newProjectResponse(out)}, nil
+}
+
+// listProjects answers GET /v1/projects with one page of projects.
+//
+//	@Summary     List projects
+//	@Description One page of projects. Sortable: name, created_at, updated_at; default name. Needs empire:manage.
+//	@Tags        projects
+//	@Produce     json
+//	@Param       page query int      false "Page, 1-based"
+//	@Param       size query int      false "Page size, max 100"
+//	@Param       sort query []string false "field,ASC|DESC; repeatable" collectionFormat(multi)
+//	@Security    BearerAuth
+//	@Success     200 {object} response.BaseResponse[project.ProjectPageResponse]
+//	@Failure     400 {object} response.BaseResponse[any] "Unknown key, bad page, size or sort"
+//	@Failure     401 {object} response.BaseResponse[any] "Missing, invalid or expired token"
+//	@Failure     403 {object} response.BaseResponse[any] "No empire:manage"
+//	@Failure     500 {object} response.BaseResponse[any] "Internal error"
+//	@Router      /v1/projects [get]
+func (h *Handler) listProjects(r *http.Request) (any, error) {
+	params, err := listquery.ParseListParams(r.URL.Query(), &h.list)
+	if err != nil {
+		return nil, err
+	}
+	page, err := h.svc.ListProjects(r.Context(), params)
+	if err != nil {
+		return nil, err
+	}
+	return pageOf(page, newProjectResponse), nil
+}
+
+// getProject answers GET /v1/projects/{id}.
+//
+//	@Summary     Get a project
+//	@Tags        projects
+//	@Produce     json
+//	@Param       id path string true "Project ID"
+//	@Security    BearerAuth
+//	@Success     200 {object} response.BaseResponse[project.ProjectResponse]
+//	@Failure     401 {object} response.BaseResponse[any] "Missing, invalid or expired token"
+//	@Failure     403 {object} response.BaseResponse[any] "No empire:manage"
+//	@Failure     404 {object} response.BaseResponse[any] "No such project"
+//	@Failure     500 {object} response.BaseResponse[any] "Internal error"
+//	@Router      /v1/projects/{id} [get]
+func (h *Handler) getProject(r *http.Request) (any, error) {
+	id, err := pathID(r)
+	if err != nil {
+		return nil, err
+	}
+	p, err := h.svc.GetProject(r.Context(), id)
+	if err != nil {
+		return nil, err
+	}
+	return newProjectResponse(p), nil
+}
+
+// updateProject answers PATCH /v1/projects/{id} with the changed project.
+//
+//	@Summary     Update a project
+//	@Description Changes the fields sent; the client cannot change. If-Match carries the version read last; a
+//	@Description stale one is 409. Audited.
+//	@Tags        projects
+//	@Accept      json
+//	@Produce     json
+//	@Param       id       path   string                       true "Project ID"
+//	@Param       If-Match header string                       true "Version, e.g. \"3\""
+//	@Param       body     body   project.UpdateProjectRequest true "Fields to change"
+//	@Security    BearerAuth
+//	@Success     200 {object} response.BaseResponse[project.ProjectResponse]
+//	@Failure     400 {object} response.BaseResponse[any] "Invalid body or validation error (meta.fields)"
+//	@Failure     401 {object} response.BaseResponse[any] "Missing, invalid or expired token"
+//	@Failure     403 {object} response.BaseResponse[any] "No empire:manage"
+//	@Failure     404 {object} response.BaseResponse[any] "No such project"
+//	@Failure     409 {object} response.BaseResponse[any] "VERSION_CONFLICT"
+//	@Failure     428 {object} response.BaseResponse[any] "No If-Match"
+//	@Failure     500 {object} response.BaseResponse[any] "Internal error"
+//	@Router      /v1/projects/{id} [patch]
+func (h *Handler) updateProject(r *http.Request) (any, error) {
+	id, err := pathID(r)
+	if err != nil {
+		return nil, err
+	}
+	version, err := httpx.Version(r, nil)
+	if err != nil {
+		return nil, err
+	}
+	var in UpdateProjectRequest
+	if err := h.decode(r, &in); err != nil {
+		return nil, err
+	}
+	if in == (UpdateProjectRequest{}) {
+		return nil, errorz.BadRequest().WithMessage("body must set at least one field")
+	}
+	p, err := h.svc.UpdateProject(r.Context(), id, version, &Patch{
+		Name: in.Name, StartMode: in.StartMode, MergeApprovalRequired: in.MergeApprovalRequired, MaxAttempts: in.MaxAttempts,
+	})
+	if err != nil {
+		return nil, err
+	}
+	return newProjectResponse(p), nil
+}
+
+// decode reads a strict JSON body into in and validates it.
+func (h *Handler) decode(r *http.Request, in interface{ trim() }) error {
+	if err := httpx.DecodeJSON(r, in); err != nil {
+		return err
+	}
+	in.trim()
+	return h.v.ValidateStruct(in)
+}
+
+// pathID reads the {id} path parameter. A malformed ID names no row: 404.
+func pathID(r *http.Request) (uuid.UUID, error) {
+	id, err := uuid.Parse(chi.URLParam(r, "id"))
+	if err != nil {
+		return uuid.Nil, errorz.NotFound().WithMessage("not found")
+	}
+	return id, nil
+}

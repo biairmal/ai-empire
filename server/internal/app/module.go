@@ -7,6 +7,7 @@ import (
 	"github.com/biairmal/go-sdk/lib/tracer"
 	"github.com/biairmal/go-sdk/lib/validator"
 
+	"github.com/biairmal/ai-empire/server/internal/module/project"
 	"github.com/biairmal/ai-empire/server/internal/module/task"
 	"github.com/biairmal/ai-empire/server/internal/platform/database"
 	"github.com/biairmal/ai-empire/server/internal/platform/httpx"
@@ -34,8 +35,9 @@ type Module interface {
 
 // buildModules constructs every module, in the order their routes are
 // registered. Adding a module adds one entry here.
-func buildModules(_ *Config, _ *Deps) []Module {
+func buildModules(_ *Config, deps *Deps) []Module {
 	return []Module{
 		task.New(),
+		project.New(deps.DB, deps.V, deps.Tracer),
 	}
 }

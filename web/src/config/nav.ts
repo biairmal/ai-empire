@@ -1,5 +1,6 @@
 import {
   Building2,
+  FolderKanban,
   SquareKanban,
   LayoutTemplate,
   type LucideIcon,
@@ -48,6 +49,12 @@ export const navItems: readonly NavItem[] = [
     href: "/",
     labelKey: "board",
     icon: SquareKanban,
+    permission: EMPIRE_MANAGE,
+  },
+  {
+    href: "/projects",
+    labelKey: "projects",
+    icon: FolderKanban,
     permission: EMPIRE_MANAGE,
   },
   {

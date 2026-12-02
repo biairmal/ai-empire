@@ -59,6 +59,7 @@
     },
     "items": {
       "board": "Papan",
+      "projects": "Proyek",
       "users": "Pengguna",
       "roles": "Peran",
       "audit": "Log audit",
@@ -102,6 +103,88 @@
     },
     "empty": "Tidak ada tugas",
     "loadError": "Papan gagal dimuat."
+  },
+  "projects": {
+    "title": "Proyek",
+    "description": "Proyek Anda, pengaturannya, dan klien pemiliknya.",
+    "table": {
+      "caption": "Proyek",
+      "loadFailed": "Proyek gagal dimuat.",
+      "name": "Nama",
+      "client": "Klien",
+      "personal": "Pribadi",
+      "unknownClient": "Klien tidak dikenal",
+      "startMode": "Mulai",
+      "startModes": {
+        "automatic": "Otomatis",
+        "manual": "Manual"
+      },
+      "approval": "Merge",
+      "approvalOn": "Perlu persetujuan",
+      "approvalOff": "Merge otomatis",
+      "maxAttempts": "Percobaan",
+      "attempts": "{count, plural, other {# percobaan}}",
+      "actions": "Tindakan",
+      "edit": "Ubah",
+      "editNamed": "Ubah {name}",
+      "create": "Proyek baru",
+      "empty": "Belum ada proyek",
+      "emptyBody": "Buat proyek untuk mulai menyerahkan tugas."
+    },
+    "form": {
+      "createTitle": "Proyek baru",
+      "editTitle": "Ubah proyek",
+      "body": "Cara tugas di proyek ini dimulai, di-merge, dan diulang.",
+      "name": "Nama",
+      "nameRequired": "Masukkan nama.",
+      "nameTooLong": "Gunakan paling banyak {max} karakter.",
+      "client": "Klien",
+      "clientHint": "Biarkan pribadi, atau kelompokkan di bawah klien. Ini tidak dapat diubah nanti.",
+      "clientFixed": "Klien proyek ditetapkan saat proyek dibuat.",
+      "personal": "Pribadi (tanpa klien)",
+      "startMode": "Mode mulai",
+      "startModes": {
+        "automatic": "Otomatis",
+        "manual": "Manual"
+      },
+      "startModeHint": {
+        "automatic": "Tugas baru langsung masuk antrean.",
+        "manual": "Tugas baru menunggu di backlog sampai Anda memulainya."
+      },
+      "attempts": "Batas percobaan",
+      "attemptsHint": "Tugas yang gagal sebanyak ini akan menunggu Anda.",
+      "attemptsInvalid": "Masukkan bilangan bulat, 1 atau lebih.",
+      "approval": "Merge perlu persetujuan saya",
+      "approvalHint": "Mati: server me-merge tugas yang lolos pemeriksaan dan review.",
+      "cancel": "Batal",
+      "create": "Buat proyek",
+      "save": "Simpan perubahan",
+      "created": "Proyek dibuat.",
+      "saved": "Proyek disimpan."
+    },
+    "clients": {
+      "title": "Klien",
+      "description": "Pekerjaan klien dipisahkan dari pekerjaan pribadi dan dari klien lain.",
+      "loadFailed": "Klien gagal dimuat.",
+      "empty": "Belum ada klien",
+      "emptyBody": "Proyek tanpa klien bersifat pribadi.",
+      "create": "Klien baru",
+      "rename": "Ganti nama",
+      "renameNamed": "Ganti nama {name}"
+    },
+    "clientForm": {
+      "createTitle": "Klien baru",
+      "editTitle": "Ganti nama klien",
+      "body": "Klien mengelompokkan proyek yang Anda kerjakan untuk satu pelanggan.",
+      "name": "Nama",
+      "nameRequired": "Masukkan nama.",
+      "nameTooLong": "Gunakan paling banyak {max} karakter.",
+      "cancel": "Batal",
+      "create": "Buat klien",
+      "save": "Simpan",
+      "created": "Klien dibuat.",
+      "saved": "Nama klien diganti."
+    }
   },
   "account": {
     "title": "Akun",

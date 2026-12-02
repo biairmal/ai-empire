@@ -47,6 +47,13 @@ export const queryKeys = {
   board: {
     all: ["board"] as const,
   },
+  clients: {
+    all: ["clients"] as const,
+  },
+  projects: {
+    all: ["projects"] as const,
+    list: (params: ListParams) => ["projects", params] as const,
+  },
 } as const;
 
 const SECOND = 1000;
@@ -65,6 +72,8 @@ export const staleTimes = {
   adminTenants: 30 * SECOND,
   adminRoleTemplates: 30 * SECOND,
   board: 0,
+  clients: 30 * SECOND,
+  projects: 30 * SECOND,
 } as const;
 
 /** `me` is also refetched on this interval, so role changes show up (TRD 9). */

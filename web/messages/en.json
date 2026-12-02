@@ -59,6 +59,7 @@
     },
     "items": {
       "board": "Board",
+      "projects": "Projects",
       "users": "Users",
       "roles": "Roles",
       "audit": "Audit log",
@@ -102,6 +103,88 @@
     },
     "empty": "No tasks",
     "loadError": "Couldn't load the board."
+  },
+  "projects": {
+    "title": "Projects",
+    "description": "Your projects, their settings, and the clients they belong to.",
+    "table": {
+      "caption": "Projects",
+      "loadFailed": "Projects could not be loaded.",
+      "name": "Name",
+      "client": "Client",
+      "personal": "Personal",
+      "unknownClient": "Unknown client",
+      "startMode": "Start",
+      "startModes": {
+        "automatic": "Automatic",
+        "manual": "Manual"
+      },
+      "approval": "Merges",
+      "approvalOn": "Need approval",
+      "approvalOff": "Merge automatically",
+      "maxAttempts": "Attempts",
+      "attempts": "{count, plural, one {# attempt} other {# attempts}}",
+      "actions": "Actions",
+      "edit": "Edit",
+      "editNamed": "Edit {name}",
+      "create": "New project",
+      "empty": "No projects yet",
+      "emptyBody": "Create a project to start handing off tasks."
+    },
+    "form": {
+      "createTitle": "New project",
+      "editTitle": "Edit project",
+      "body": "How tasks on this project start, merge and retry.",
+      "name": "Name",
+      "nameRequired": "Enter a name.",
+      "nameTooLong": "Use at most {max} characters.",
+      "client": "Client",
+      "clientHint": "Leave it personal, or group it under a client. This cannot change later.",
+      "clientFixed": "A project's client is set when it is created.",
+      "personal": "Personal (no client)",
+      "startMode": "Start mode",
+      "startModes": {
+        "automatic": "Automatic",
+        "manual": "Manual"
+      },
+      "startModeHint": {
+        "automatic": "New tasks are queued at once.",
+        "manual": "New tasks wait in the backlog until you start them."
+      },
+      "attempts": "Attempt limit",
+      "attemptsHint": "A task that fails this many times waits for you.",
+      "attemptsInvalid": "Enter a whole number, 1 or more.",
+      "approval": "Merges need my approval",
+      "approvalHint": "Off: the server merges a task whose checks and review pass.",
+      "cancel": "Cancel",
+      "create": "Create project",
+      "save": "Save changes",
+      "created": "Project created.",
+      "saved": "Project saved."
+    },
+    "clients": {
+      "title": "Clients",
+      "description": "Client work is kept apart from personal work and from other clients.",
+      "loadFailed": "Clients could not be loaded.",
+      "empty": "No clients yet",
+      "emptyBody": "Projects without a client are personal.",
+      "create": "New client",
+      "rename": "Rename",
+      "renameNamed": "Rename {name}"
+    },
+    "clientForm": {
+      "createTitle": "New client",
+      "editTitle": "Rename client",
+      "body": "A client groups the projects you do for one customer.",
+      "name": "Name",
+      "nameRequired": "Enter a name.",
+      "nameTooLong": "Use at most {max} characters.",
+      "cancel": "Cancel",
+      "create": "Create client",
+      "save": "Save",
+      "created": "Client created.",
+      "saved": "Client renamed."
+    }
   },
   "account": {
     "title": "Account",

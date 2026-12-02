@@ -1,0 +1,247 @@
+import type { Page, Route } from "@playwright/test";
+import { expect, expectNoA11yViolations, test } from "../fixtures";
+import { signIn } from "../session";
+
+// The Projects page against an in-memory stand-in for the AI Empire server,
+// so the test checks the screen and the requests it sends, not Prism's
+// random data. The server's own rules are covered by its S1 tests.
+
+type Row = Record<string, unknown> & { id: string; version: number };
+
+const NOW = "2026-12-02T10:00:00Z";
+
+function fakeServer(page: Page) {
+  const clients: Row[] = [
+    { id: "c1", name: "Acme", version: 1, created_at: NOW, updated_at: NOW },
+  ];
+  const projects: Row[] = [
+    {
+      id: "p1",
+      name: "Acme shop",
+      client_id: "c1",
+      start_mode: "automatic",
+      merge_approval_required: false,
+      max_attempts: 5,
+      version: 1,
+      created_at: NOW,
+      updated_at: NOW,
+    },
+  ];
+  const sent: {
+    method: string;
+    path: string;
+    ifMatch?: string;
+    body?: unknown;
+  }[] = [];
+  let conflictNext = false;
+
+  const page_ = (items: Row[], size: number) => ({
+    data: { items, total: items.length, page: 1, size, total_pages: 1 },
+  });
+
+  const handle = async (route: Route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname.replace("/api/empire", "");
+    const method = request.method();
+    const body: unknown = request.postDataJSON();
+    sent.push({
+      method,
+      path,
+      ifMatch: request.headers()["if-match"],
+      body,
+    });
+    const [, kind, id] = path.split("/");
+    const rows = kind === "clients" ? clients : projects;
+    if (method === "GET" && !id) {
+      return route.fulfill({
+        json: page_(
+          rows,
+          Number(new URL(request.url()).searchParams.get("size") ?? 20),
+        ),
+      });
+    }
+    if (method === "POST") {
+      const row = {
+        ...(body as object),
+        id: `${kind ?? ""}-${String(rows.length + 1)}`,
+        version: 1,
+        created_at: NOW,
+        updated_at: NOW,
+      };
+      rows.push(row);
+      return route.fulfill({ status: 201, json: { data: row } });
+    }
+    const row = rows.find((r) => r.id === id);
+    if (method === "PATCH" && row) {
+      if (conflictNext) {
+        // Someone else saved first.
+        conflictNext = false;
+        row.version += 1;
+        return route.fulfill({
+          status: 409,
+          json: {
+            error: {
+              code: "ERR_CONFLICT",
+              message: "conflict",
+              meta: { reason: "VERSION_CONFLICT" },
+            },
+          },
+        });
+      }
+      Object.assign(row, body, { version: row.version + 1 });
+      return route.fulfill({ json: { data: row } });
+    }
+    return route.fulfill({ status: 404, json: {} });
+  };
+
+  return {
+    install: () => page.route(/\/api\/empire\/(clients|projects)/, handle),
+    sent,
+    conflictOnNextEdit: () => {
+      conflictNext = true;
+    },
+  };
+}
+
+test.describe("projects", () => {
+  test.beforeEach(async ({ context }) => {
+    await signIn(context, { perms: ["empire:manage"] });
+  });
+
+  test("lists projects with their client and settings, axe clean", async ({
+    page,
+  }) => {
+    await fakeServer(page).install();
+    await page.goto("/projects");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Projects" }),
+    ).toBeVisible();
+    const row = page.getByRole("row", { name: /Acme shop/ });
+    await expect(row).toContainText("Acme");
+    await expect(row).toContainText("Automatic");
+    await expect(row).toContainText("Merge automatically");
+    await expect(row).toContainText("5");
+    await expect(
+      page
+        .getByRole("navigation", { name: "Main" })
+        .getByRole("link", { name: "Projects" }),
+    ).toHaveAttribute("aria-current", "page");
+    await expectNoA11yViolations(page);
+    await page.screenshot({
+      path: ".ui-review/projects-desktop.png",
+      fullPage: true,
+    });
+  });
+
+  test("creates a personal project with the defaults", async ({ page }) => {
+    const server = fakeServer(page);
+    await server.install();
+    await page.goto("/projects");
+    await page.getByRole("button", { name: "New project" }).first().click();
+    const dialog = page.getByRole("dialog", { name: "New project" });
+    await expect(dialog.getByLabel("Attempt limit")).toHaveValue("3");
+    await expectNoA11yViolations(page);
+    await dialog.getByLabel("Name").fill("Blog");
+    await dialog.getByRole("button", { name: "Create project" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole("row", { name: /Blog/ })).toContainText(
+      "Personal",
+    );
+    expect(server.sent.find((r) => r.method === "POST")?.body).toEqual({
+      name: "Blog",
+      start_mode: "manual",
+      merge_approval_required: true,
+      max_attempts: 3,
+    });
+  });
+
+  test("refuses an attempt limit below 1", async ({ page }) => {
+    await fakeServer(page).install();
+    await page.goto("/projects");
+    await page.getByRole("button", { name: "New project" }).first().click();
+    const dialog = page.getByRole("dialog", { name: "New project" });
+    await dialog.getByLabel("Name").fill("Blog");
+    await dialog.getByLabel("Attempt limit").fill("0");
+    await dialog.getByRole("button", { name: "Create project" }).click();
+    await expect(dialog).toContainText("Enter a whole number, 1 or more.");
+  });
+
+  test("an edit sends only what changed with If-Match; on a conflict Reload picks up the new version", async ({
+    page,
+  }) => {
+    const server = fakeServer(page);
+    await server.install();
+    await page.goto("/projects");
+    await page.getByRole("button", { name: "Edit" }).first().click();
+    const dialog = page.getByRole("dialog", { name: "Edit project" });
+    await expect(
+      dialog.getByRole("combobox", { name: "Client" }),
+    ).toBeDisabled();
+    await dialog.getByLabel("Attempt limit").fill("2");
+
+    server.conflictOnNextEdit();
+    await dialog.getByRole("button", { name: "Save changes" }).click();
+    await expect(dialog.getByRole("alert")).toBeVisible();
+    await expect(dialog.getByLabel("Attempt limit")).toHaveValue("2");
+
+    await dialog.getByRole("button", { name: "Reload" }).click();
+    await expect(dialog).toBeHidden();
+    await page.getByRole("button", { name: "Edit" }).first().click();
+    await dialog.getByLabel("Attempt limit").fill("2");
+    await dialog.getByRole("button", { name: "Save changes" }).click();
+    await expect(dialog).toBeHidden();
+    const patches = server.sent.filter((r) => r.method === "PATCH");
+    expect(patches.map((r) => r.ifMatch)).toEqual(['"1"', '"2"']);
+    expect(patches.at(-1)).toMatchObject({
+      path: "/projects/p1",
+      body: { max_attempts: 2 },
+    });
+  });
+
+  test("creates and renames a client", async ({ page }) => {
+    const server = fakeServer(page);
+    await server.install();
+    await page.goto("/projects");
+    await page.getByRole("button", { name: "New client" }).click();
+    let dialog = page.getByRole("dialog", { name: "New client" });
+    await dialog.getByLabel("Name").fill("Globex");
+    await dialog.getByRole("button", { name: "Create client" }).click();
+    await expect(dialog).toBeHidden();
+
+    await page.getByRole("button", { name: "Rename Acme" }).click();
+    dialog = page.getByRole("dialog", { name: "Rename client" });
+    await dialog.getByLabel("Name").fill("Acme Ltd");
+    await dialog.getByRole("button", { name: "Save" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(
+      page.getByRole("button", { name: "Rename Acme Ltd" }),
+    ).toBeVisible();
+    expect(server.sent.filter((r) => r.method !== "GET")).toMatchObject([
+      { method: "POST", path: "/clients", body: { name: "Globex" } },
+      { method: "PATCH", path: "/clients/c1", ifMatch: '"1"' },
+    ]);
+  });
+
+  test("works at phone width", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await fakeServer(page).install();
+    await page.goto("/projects");
+    await expect(
+      page.getByRole("list", { name: "Projects" }).getByText("Acme shop"),
+    ).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(overflow).toBe(false);
+    await page.screenshot({
+      path: ".ui-review/projects-phone.png",
+      fullPage: true,
+    });
+    await page.getByRole("button", { name: "Edit Acme shop" }).click();
+    await expect(
+      page.getByRole("dialog", { name: "Edit project" }),
+    ).toBeVisible();
+    await page.waitForTimeout(500); // let the open animation finish
+    await page.screenshot({ path: ".ui-review/projects-phone-dialog.png" });
+  });
+});
