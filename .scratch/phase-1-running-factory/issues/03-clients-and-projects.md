@@ -14,4 +14,4 @@
 
 **Done.** Server: `project` module (`/v1/clients`, `/v1/projects`: create, list, read, PATCH with `If-Match`), `audit_event` (append-only by trigger) written through `internal/platform/audit` in the change's transaction. Web: `/projects` page with dialogs, conflict banner and phone cards. Verified: S1 tests in `server/internal/module/project` against Testcontainers Postgres; `go test ./...` with integration; `bun run check`; `e2e:mock` (153 passed, including 6 new projects tests with axe and a 375px no-overflow check); screenshots at 1280px and 375px looked at. Not verified: the page in the real Compose stack. Decisions (defaults, fixed client, no delete) are in `server/docs/DECISIONS.md`.
 
-**Open:** `make check` fails at `govulncheck` on GO-2026-6859 in the local Go 1.27.3 standard library (fixed in 1.27.4); not caused by this ticket.
+**Closed 2026-12-03:** `make check` failed at `govulncheck` on GO-2026-6859 in the local Go 1.27.3 standard library; on Go 1.27.4 it reports no vulnerabilities. No code change was needed.
