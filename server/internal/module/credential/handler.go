@@ -30,16 +30,18 @@ func (h *Handler) Register(r chi.Router) {
 // replaced the project's earlier one.
 //
 //	@Summary     Store a credential
-//	@Description Encrypts and stores a project's GitHub token, replacing the one it had. The value is never
-//	@Description returned: only its last four characters and expiry. Audited. Needs empire:manage.
+//	@Description Encrypts and stores a GitHub token, model API key or subscription token for a project or a client
+//	@Description (a subscription: a project with no client, or no scope for the whole tenant). A GitHub token replaces
+//	@Description the one it had. The value is never returned: only its last four characters and expiry. Audited.
+//	@Description Needs empire:manage.
 //	@Tags        credentials
 //	@Accept      json
 //	@Produce     json
 //	@Param       body body credential.StoreRequest true "Request body"
 //	@Security    BearerAuth
-//	@Success     200 {object} response.BaseResponse[credential.CredentialResponse] "Replaced the earlier token"
+//	@Success     200 {object} response.BaseResponse[credential.CredentialResponse] "Replaced the earlier GitHub token"
 //	@Success     201 {object} response.BaseResponse[credential.CredentialResponse]
-//	@Failure     400 {object} response.BaseResponse[any] "Invalid body, validation error or unknown project"
+//	@Failure     400 {object} response.BaseResponse[any] "Invalid body, unknown project or client, bad scope"
 //	@Failure     401 {object} response.BaseResponse[any] "Missing, invalid or expired token"
 //	@Failure     403 {object} response.BaseResponse[any] "No empire:manage"
 //	@Failure     500 {object} response.BaseResponse[any] "Internal error"
@@ -53,7 +55,16 @@ func (h *Handler) store(r *http.Request) (any, error) {
 	if err := h.v.ValidateStruct(&in); err != nil {
 		return nil, err
 	}
-	c, replaced, err := h.svc.StoreGitHubToken(r.Context(), uuid.MustParse(in.ProjectID), in.Value, in.ExpiresAt)
+	si := &StoreInput{Kind: Kind(in.Kind), Value: in.Value, ExpiresAt: in.ExpiresAt}
+	if in.ProjectID != nil {
+		id := uuid.MustParse(*in.ProjectID) // validated as a UUID above
+		si.ProjectID = &id
+	}
+	if in.ClientID != nil {
+		id := uuid.MustParse(*in.ClientID) // validated as a UUID above
+		si.ClientID = &id
+	}
+	c, replaced, err := h.svc.Store(r.Context(), si)
 	if err != nil {
 		return nil, err
 	}

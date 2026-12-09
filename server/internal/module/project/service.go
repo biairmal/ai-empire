@@ -36,12 +36,15 @@ type Service struct {
 	tr     tracer.Tracer
 	tokens Tokens
 	access AccessChecker
+	creds  ModelCredentials
 }
 
 // NewService returns a Service over db, starting spans with tr. It checks a
 // new repository with access, using the project token from tokens.
-func NewService(db *sqlkit.DB, tr tracer.Tracer, tokens Tokens, access AccessChecker) *Service {
-	return &Service{db: db, repo: NewRepository(db), tr: tr, tokens: tokens, access: access}
+func NewService(db *sqlkit.DB, tr tracer.Tracer, tokens Tokens, access AccessChecker,
+	creds ModelCredentials,
+) *Service {
+	return &Service{db: db, repo: NewRepository(db), tr: tr, tokens: tokens, access: access, creds: creds}
 }
 
 // CreateClient stores a client.
@@ -131,8 +134,42 @@ func (s *Service) UpdateProject(ctx context.Context, id uuid.UUID, version int, 
 	if change.empty() {
 		return cur, nil
 	}
+	if change.ModelCredentialID != nil {
+		if err := s.checkModelCredential(ctx, cur, *change.ModelCredentialID); err != nil {
+			return nil, err
+		}
+	}
 	return audited(ctx, s, subjectProject, actionUpdated, change, projectID,
 		func(ctx context.Context) (*Project, error) { return s.repo.UpdateProject(ctx, id, version, change) })
+}
+
+// checkModelCredential is nil when p may use credential id as its default
+// (ADR 0003): its own, its client's, or with no client a tenant subscription.
+// A subscription is never usable by a project with a client, and another
+// client's or project's credential never is. Otherwise a 400 on
+// model_credential_id.
+func (s *Service) checkModelCredential(ctx context.Context, p *Project, id uuid.UUID) error {
+	const field = "model_credential_id"
+	kind, projectID, clientID, err := s.creds.CredentialScope(ctx, id)
+	if errors.Is(err, errorz.ErrNotFound) {
+		return badField(field, "no such credential")
+	}
+	if err != nil {
+		return err
+	}
+	if kind != kindModelSubscription && kind != kindModelAPIKey {
+		return badField(field, "must be a model credential")
+	}
+	if kind == kindModelSubscription && p.ClientID != nil {
+		return badField(field, "a subscription credential cannot be used by a project with a client: use an API key")
+	}
+	own := projectID != nil && *projectID == p.ID
+	clients := clientID != nil && p.ClientID != nil && *clientID == *p.ClientID
+	tenants := projectID == nil && clientID == nil && kind == kindModelSubscription
+	if !own && !clients && !tenants {
+		return badField(field, "this credential belongs to another project or client")
+	}
+	return nil
 }
 
 // audited runs change in a transaction and records, in the same transaction,

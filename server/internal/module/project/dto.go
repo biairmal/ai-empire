@@ -48,6 +48,9 @@ type UpdateProjectRequest struct {
 	StartMode             *string `json:"start_mode" validate:"omitnil,oneof=automatic manual"`
 	MergeApprovalRequired *bool   `json:"merge_approval_required"`
 	MaxAttempts           *int    `json:"max_attempts" validate:"omitnil,min=1,max=100"`
+	// ModelCredentialID sets the default model credential: the project's own, its
+	// client's, or for a project with no client a tenant subscription.
+	ModelCredentialID *string `json:"model_credential_id" validate:"omitnil,uuid"`
 }
 
 // ProjectResponse is one project. ClientID is null for a personal project.
@@ -58,6 +61,7 @@ type ProjectResponse struct { //nolint:revive // named for its resource: the pac
 	StartMode             string    `json:"start_mode" validate:"required" enums:"automatic,manual"`
 	MergeApprovalRequired bool      `json:"merge_approval_required" validate:"required"`
 	MaxAttempts           int       `json:"max_attempts" validate:"required"`
+	ModelCredentialID     *string   `json:"model_credential_id"`
 	Version               int       `json:"version" validate:"required"`
 	CreatedAt             time.Time `json:"created_at" validate:"required"`
 	UpdatedAt             time.Time `json:"updated_at" validate:"required"`
@@ -74,6 +78,10 @@ func newProjectResponse(p *Project) *ProjectResponse {
 	if p.ClientID != nil {
 		id := p.ClientID.String()
 		out.ClientID = &id
+	}
+	if p.ModelCredentialID != nil {
+		id := p.ModelCredentialID.String()
+		out.ModelCredentialID = &id
 	}
 	return out
 }

@@ -43,6 +43,7 @@ func buildModules(cfg *Config, deps *Deps) []Module {
 		task.New(),
 		project.New(cfg.Modules.Project, project.Deps{
 			DB: deps.DB, V: deps.V, Tracer: deps.Tracer, Tokens: cred.Service(), Access: github.NewClient(),
+			Credentials: cred.Service(),
 		}),
 		cred,
 	}
