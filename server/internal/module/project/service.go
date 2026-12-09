@@ -161,6 +161,13 @@ func (s *Service) checkModelCredential(ctx context.Context, p *Project, id uuid.
 	if expiresAt != nil && !expiresAt.After(time.Now()) {
 		return badField(field, "this credential has expired")
 	}
+	return checkModelScope(p, kind, projectID, clientID)
+}
+
+// checkModelScope is nil when a model credential of kind, owned by projectID or
+// clientID (neither: the tenant), is one p may use.
+func checkModelScope(p *Project, kind string, projectID, clientID *uuid.UUID) error {
+	const field = "model_credential_id"
 	if kind != kindModelSubscription && kind != kindModelAPIKey {
 		return badField(field, "must be a model credential")
 	}
