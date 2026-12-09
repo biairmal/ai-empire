@@ -58,3 +58,8 @@ func ReasonOf(err error) Reason {
 	}
 	return Reason(r)
 }
+
+// WithMessage is New plus a message the owner reads.
+func WithMessage(reason Reason, msg string) error {
+	return build(reason).WithMessage(msg)
+}

@@ -67,6 +67,9 @@ linters:
       line-length: 120
     misspell:
       locale: US
+      # "cancelled" is the task status stored in the database and named in the spec.
+      ignore-rules:
+        - cancelled
     nakedret:
       max-func-lines: 30
     nolintlint:

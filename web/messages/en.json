@@ -102,7 +102,24 @@
       "done": "Done"
     },
     "empty": "No tasks",
-    "loadError": "Couldn't load the board."
+    "loadError": "Couldn't load the board.",
+    "project": "Project",
+    "allProjects": "All projects",
+    "switcher": "Show column",
+    "priority": {
+      "low": "Low priority",
+      "normal": "Normal priority",
+      "high": "High priority"
+    },
+    "heldBy": {
+      "agent": "Agent",
+      "owner": "You"
+    },
+    "start": "Start",
+    "moveBack": "Move back",
+    "newTask": "New task",
+    "cardRepo": "{project} · {repository}",
+    "cardMeta": "{priority} · {holder} · {age}"
   },
   "projects": {
     "title": "Projects",
@@ -1076,6 +1093,70 @@
           "done": "{name} is active again."
         }
       }
+    }
+  },
+  "task": {
+    "title": "Task",
+    "loadError": "Couldn't load the task.",
+    "loading": "Loading…",
+    "status": {
+      "backlog": "In the backlog",
+      "queued": "Queued",
+      "running": "Running",
+      "checking": "Checking",
+      "reviewing": "In review",
+      "pr_open": "Pull request open",
+      "awaiting_merge": "Waiting for your approval",
+      "blocked": "Blocked",
+      "failed": "Failed",
+      "done": "Done",
+      "cancelled": "Cancelled"
+    },
+    "priority": "Priority",
+    "priorities": {
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High"
+    },
+    "heldBy": "Held by",
+    "holders": {
+      "agent": "Agent",
+      "owner": "You"
+    },
+    "created": "Created",
+    "brief": "Brief",
+    "history": "History",
+    "historyError": "Couldn't load the history.",
+    "statusChanged": "Moved from {from} to {to}",
+    "createdEvent": "Created",
+    "by": "by {actor}",
+    "start": "Start",
+    "moveBack": "Move back",
+    "cancel": "Cancel task",
+    "cancelTitle": "Cancel “{title}”?",
+    "cancelBody": "The task is dropped and cannot be restarted. Work already saved on its branch is kept.",
+    "form": {
+      "pageTitle": "New task",
+      "pageDescription": "Hand off work with a clear brief.",
+      "project": "Project",
+      "repository": "Repository",
+      "choose": "Choose…",
+      "title": "Title",
+      "brief": "Brief",
+      "briefHint": "Plain text. Say what to build and how you will know it is done.",
+      "priority": "Priority",
+      "priorities": {
+        "low": "Low",
+        "normal": "Normal",
+        "high": "High"
+      },
+      "create": "Create task",
+      "projectRequired": "Choose a project.",
+      "repositoryRequired": "Choose a repository.",
+      "titleRequired": "Enter a title.",
+      "titleTooLong": "Keep the title under {max} characters.",
+      "briefRequired": "Write a brief.",
+      "briefTooLong": "Keep the brief under {max} characters."
     }
   }
 }

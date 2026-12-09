@@ -10,11 +10,16 @@ export interface paths {
         };
         /**
          * The board
-         * @description Every column in display order with its cards. Needs empire:manage.
+         * @description Every column in display order with its cards, newest first, cancelled tasks left out. Columns:
+         *     in_progress holds running, checking, reviewing and pr_open; waiting_for_you holds
+         *     awaiting_merge, blocked and failed. Needs empire:manage.
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Only this project's tasks */
+                    project_id?: string;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -28,6 +33,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["response.BaseResponse-internal_module_task_BoardResponse"];
+                    };
+                };
+                /** @description project_id is not a UUID (meta.fields) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
                     };
                 };
                 /** @description Missing, invalid or expired token */
@@ -997,6 +1011,505 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a task
+         * @description Creates a task in the backlog, or queued when the project starts tasks automatically.
+         *     The repository must belong to the project. priority defaults to normal. Audited. Needs empire:manage.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Request body */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["internal_module_task.CreateTaskRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-internal_module_task_TaskResponse"];
+                    };
+                };
+                /** @description Invalid body, validation error or repository not in project */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description Missing, invalid or expired token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description No empire:manage */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description Internal error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tasks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a task
+         * @description One task with the owner actions allowed now. Needs empire:manage.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Task ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-internal_module_task_TaskResponse"];
+                    };
+                };
+                /** @description Missing, invalid or expired token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description No empire:manage */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description No such task */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description Internal error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tasks/{id}/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A task's audit log
+         * @description Every change recorded about the task, oldest first, with actor and time. Rows cannot be altered.
+         *     Needs empire:manage.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Task ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-internal_module_task_AuditResponse"];
+                    };
+                };
+                /** @description Missing, invalid or expired token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description No empire:manage */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description No such task */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description Internal error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tasks/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel a task
+         * @description Cancels any task that is not done or already cancelled. Audited. Needs empire:manage.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Task ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-internal_module_task_TaskResponse"];
+                    };
+                };
+                /** @description Missing, invalid or expired token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description No empire:manage */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description No such task */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description ILLEGAL_TRANSITION: the task is done or cancelled */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description Internal error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tasks/{id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a task
+         * @description Moves a backlog task, held by an agent, to queued. Audited. Needs empire:manage.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Task ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-internal_module_task_TaskResponse"];
+                    };
+                };
+                /** @description Missing, invalid or expired token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description No empire:manage */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description No such task */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description ILLEGAL_TRANSITION: the task is not startable */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description Internal error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tasks/{id}/unstart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move a task back
+         * @description Moves a queued task back to the backlog. Audited. Needs empire:manage.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Task ID */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-internal_module_task_TaskResponse"];
+                    };
+                };
+                /** @description Missing, invalid or expired token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description No empire:manage */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description No such task */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description ILLEGAL_TRANSITION: the task is not queued */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+                /** @description Internal error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["response.BaseResponse-any"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1094,17 +1607,66 @@ export interface components {
             /** @enum {string} */
             start_mode?: "automatic" | "manual";
         };
+        "internal_module_task.AuditEventResponse": {
+            action: string;
+            actor_id: string;
+            /** @enum {string} */
+            actor_kind: "owner" | "machine" | "server";
+            created_at: string;
+            data: {
+                [key: string]: unknown;
+            };
+        };
+        "internal_module_task.AuditResponse": {
+            items: components["schemas"]["internal_module_task.AuditEventResponse"][];
+        };
         "internal_module_task.BoardResponse": {
             columns: components["schemas"]["internal_module_task.ColumnResponse"][];
         };
         "internal_module_task.CardResponse": {
+            actions: ("start" | "unstart" | "cancel")[];
+            created_at: string;
+            /** @enum {string} */
+            held_by: "agent" | "owner";
             id: string;
+            /** @enum {string} */
+            priority: "low" | "normal" | "high";
+            project_id: string;
+            project_name: string;
+            repository: string;
+            status: string;
             title: string;
         };
         "internal_module_task.ColumnResponse": {
             cards: components["schemas"]["internal_module_task.CardResponse"][];
             /** @enum {string} */
             key: "backlog" | "queued" | "in_progress" | "waiting_for_you" | "done";
+        };
+        "internal_module_task.CreateTaskRequest": {
+            /** @description Brief is plain text: shown as text, never as HTML. */
+            brief: string;
+            /** @enum {string} */
+            priority?: "low" | "normal" | "high";
+            project_id: string;
+            repository_id: string;
+            title: string;
+        };
+        "internal_module_task.TaskResponse": {
+            actions: ("start" | "unstart" | "cancel")[];
+            brief: string;
+            created_at: string;
+            /** @enum {string} */
+            held_by: "agent" | "owner";
+            id: string;
+            /** @enum {string} */
+            priority: "low" | "normal" | "high";
+            project_id: string;
+            repository_id: string;
+            /** @enum {string} */
+            status: "backlog" | "queued" | "running" | "checking" | "reviewing" | "pr_open" | "awaiting_merge" | "blocked" | "failed" | "done" | "cancelled";
+            title: string;
+            updated_at: string;
+            version: number;
         };
         "response.BaseResponse-any": {
             code?: string;
@@ -1178,9 +1740,25 @@ export interface components {
             timestamp?: string;
             trace_id?: string;
         };
+        "response.BaseResponse-internal_module_task_AuditResponse": {
+            code?: string;
+            data?: components["schemas"]["internal_module_task.AuditResponse"];
+            error?: unknown;
+            message?: string;
+            timestamp?: string;
+            trace_id?: string;
+        };
         "response.BaseResponse-internal_module_task_BoardResponse": {
             code?: string;
             data?: components["schemas"]["internal_module_task.BoardResponse"];
+            error?: unknown;
+            message?: string;
+            timestamp?: string;
+            trace_id?: string;
+        };
+        "response.BaseResponse-internal_module_task_TaskResponse": {
+            code?: string;
+            data?: components["schemas"]["internal_module_task.TaskResponse"];
             error?: unknown;
             message?: string;
             timestamp?: string;

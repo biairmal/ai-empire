@@ -102,7 +102,24 @@
       "done": "Selesai"
     },
     "empty": "Tidak ada tugas",
-    "loadError": "Papan gagal dimuat."
+    "loadError": "Papan gagal dimuat.",
+    "project": "Proyek",
+    "allProjects": "Semua proyek",
+    "switcher": "Tampilkan kolom",
+    "priority": {
+      "low": "Prioritas rendah",
+      "normal": "Prioritas normal",
+      "high": "Prioritas tinggi"
+    },
+    "heldBy": {
+      "agent": "Agen",
+      "owner": "Anda"
+    },
+    "start": "Mulai",
+    "moveBack": "Kembalikan",
+    "newTask": "Tugas baru",
+    "cardRepo": "{project} · {repository}",
+    "cardMeta": "{priority} · {holder} · {age}"
   },
   "projects": {
     "title": "Proyek",
@@ -1076,6 +1093,70 @@
           "done": "{name} aktif kembali."
         }
       }
+    }
+  },
+  "task": {
+    "title": "Tugas",
+    "loadError": "Tugas gagal dimuat.",
+    "loading": "Memuat…",
+    "status": {
+      "backlog": "Di backlog",
+      "queued": "Antre",
+      "running": "Berjalan",
+      "checking": "Diperiksa",
+      "reviewing": "Ditinjau",
+      "pr_open": "Pull request terbuka",
+      "awaiting_merge": "Menunggu persetujuan Anda",
+      "blocked": "Terhambat",
+      "failed": "Gagal",
+      "done": "Selesai",
+      "cancelled": "Dibatalkan"
+    },
+    "priority": "Prioritas",
+    "priorities": {
+      "low": "Rendah",
+      "normal": "Normal",
+      "high": "Tinggi"
+    },
+    "heldBy": "Dipegang oleh",
+    "holders": {
+      "agent": "Agen",
+      "owner": "Anda"
+    },
+    "created": "Dibuat",
+    "brief": "Brief",
+    "history": "Riwayat",
+    "historyError": "Riwayat gagal dimuat.",
+    "statusChanged": "Dipindah dari {from} ke {to}",
+    "createdEvent": "Dibuat",
+    "by": "oleh {actor}",
+    "start": "Mulai",
+    "moveBack": "Kembalikan",
+    "cancel": "Batalkan tugas",
+    "cancelTitle": "Batalkan “{title}”?",
+    "cancelBody": "Tugas dibuang dan tidak bisa dimulai lagi. Pekerjaan yang sudah tersimpan di branch-nya tetap ada.",
+    "form": {
+      "pageTitle": "Tugas baru",
+      "pageDescription": "Serahkan pekerjaan dengan brief yang jelas.",
+      "project": "Proyek",
+      "repository": "Repositori",
+      "choose": "Pilih…",
+      "title": "Judul",
+      "brief": "Brief",
+      "briefHint": "Teks biasa. Jelaskan apa yang dibuat dan tanda bahwa tugas selesai.",
+      "priority": "Prioritas",
+      "priorities": {
+        "low": "Rendah",
+        "normal": "Normal",
+        "high": "Tinggi"
+      },
+      "create": "Buat tugas",
+      "projectRequired": "Pilih proyek.",
+      "repositoryRequired": "Pilih repositori.",
+      "titleRequired": "Isi judul.",
+      "titleTooLong": "Judul maksimal {max} karakter.",
+      "briefRequired": "Tulis brief.",
+      "briefTooLong": "Brief maksimal {max} karakter."
     }
   }
 }

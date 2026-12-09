@@ -71,4 +71,76 @@ test.describe("board", () => {
         .getByRole("link", { name: "Board" }),
     ).toHaveCount(0);
   });
+
+  test("cards show their details; Start moves a backlog card; a phone shows one column; axe clean", async ({
+    page,
+    context,
+  }) => {
+    await signIn(context, { perms: ["empire:manage"] });
+    const card = {
+      id: "11111111-1111-4111-8111-111111111111",
+      title: "Add login",
+      status: "backlog",
+      priority: "high",
+      held_by: "agent",
+      project_id: "22222222-2222-4222-8222-222222222222",
+      project_name: "Blog",
+      repository: "me/blog",
+      created_at: "2026-12-01T00:00:00Z",
+      actions: ["start", "cancel"],
+    };
+    let started = false;
+    await page.route(
+      (url) => url.pathname === "/api/empire/board",
+      (route) =>
+        route.fulfill({
+          json: {
+            data: {
+              columns: COLUMNS.map((key) => ({
+                key,
+                cards:
+                  key === (started ? "queued" : "backlog")
+                    ? [
+                        {
+                          ...card,
+                          status: started ? "queued" : "backlog",
+                          actions: started
+                            ? ["unstart", "cancel"]
+                            : card.actions,
+                        },
+                      ]
+                    : [],
+              })),
+            },
+          },
+        }),
+    );
+    await page.route(
+      (url) => url.pathname === "/api/empire/tasks/" + card.id + "/start",
+      (route) => {
+        started = true;
+        return route.fulfill({ json: { data: { ...card, status: "queued" } } });
+      },
+    );
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    const backlog = page.getByRole("region", { name: "Backlog" });
+    await expect(backlog.getByText("Blog · me/blog")).toBeVisible();
+    await expectNoA11yViolations(page);
+    await backlog.getByRole("button", { name: "Start" }).click();
+    await expect(
+      page.getByRole("region", { name: "Queued" }).getByText("Add login"),
+    ).toBeVisible();
+
+    await page.setViewportSize({ width: 390, height: 800 });
+    await expect(page.getByRole("region", { name: "Queued" })).toBeHidden();
+    await page.getByRole("button", { name: /^Backlog/ }).click();
+    await expect(page.getByRole("region", { name: "Backlog" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Queued" })).toBeHidden();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(overflow).toBe(false);
+    await page.screenshot({ path: ".ui-review/board-phone.png" });
+  });
 });

@@ -14,6 +14,8 @@ const (
 	// ReasonAccessCheckFailed: GitHub refused the project's token for a
 	// repository, or the project has no token; the message says which.
 	ReasonAccessCheckFailed Reason = "ACCESS_CHECK_FAILED"
+	// ReasonIllegalTransition: the task is in a state that does not allow the action.
+	ReasonIllegalTransition Reason = "ILLEGAL_TRANSITION"
 )
 
 // reasonCodes maps each error reason to the errorz code that selects its HTTP
@@ -23,4 +25,5 @@ var reasonCodes = map[Reason]string{
 	ReasonVersionConflict:   errorz.CodeConflict,
 	ReasonTooManyRows:       errorz.CodeBadRequest,
 	ReasonAccessCheckFailed: errorz.CodeBadRequest,
+	ReasonIllegalTransition: errorz.CodeConflict,
 }
