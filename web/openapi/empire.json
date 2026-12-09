@@ -14,11 +14,21 @@
             "BearerAuth": []
           }
         ],
-        "description": "Every column in display order with its cards. Needs empire:manage.",
+        "description": "Every column in display order with its cards, newest first, cancelled tasks left out. Columns:\nin_progress holds running, checking, reviewing and pr_open; waiting_for_you holds\nawaiting_merge, blocked and failed. Needs empire:manage.",
         "tags": [
           "board"
         ],
         "summary": "The board",
+        "parameters": [
+          {
+            "description": "Only this project's tasks",
+            "name": "project_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -26,6 +36,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/response.BaseResponse-internal_module_task_BoardResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "project_id is not a UUID (meta.fields)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-any"
                 }
               }
             }
@@ -1101,6 +1121,498 @@
           }
         }
       }
+    },
+    "/v1/tasks": {
+      "post": {
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "Creates a task in the backlog, or queued when the project starts tasks automatically.\nThe repository must belong to the project. priority defaults to normal. Audited. Needs empire:manage.",
+        "tags": [
+          "tasks"
+        ],
+        "summary": "Create a task",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/internal_module_task.CreateTaskRequest"
+              }
+            }
+          },
+          "description": "Request body",
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-internal_module_task_TaskResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body, validation error or repository not in project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-any"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-any"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No empire:manage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-any"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-any"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tasks/{id}": {
+      "get": {
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "One task with the owner actions allowed now. Needs empire:manage.",
+        "tags": [
+          "tasks"
+        ],
+        "summary": "Get a task",
+        "parameters": [
+          {
+            "description": "Task ID",
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-internal_module_task_TaskResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-any"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No empire:manage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-any"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-any"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-any"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tasks/{id}/audit": {
+      "get": {
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "Every change recorded about the task, oldest first, with actor and time. Rows cannot be altered.\nNeeds empire:manage.",
+        "tags": [
+          "tasks"
+        ],
+        "summary": "A task's audit log",
+        "parameters": [
+          {
+            "description": "Task ID",
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-internal_module_task_AuditResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-any"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No empire:manage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-any"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-any"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-any"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tasks/{id}/cancel": {
+      "post": {
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "Cancels any task that is not done or already cancelled. Audited. Needs empire:manage.",
+        "tags": [
+          "tasks"
+        ],
+        "summary": "Cancel a task",
+        "parameters": [
+          {
+            "description": "Task ID",
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-internal_module_task_TaskResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-any"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No empire:manage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-any"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-any"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ILLEGAL_TRANSITION: the task is done or cancelled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-any"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-any"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tasks/{id}/start": {
+      "post": {
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "Moves a backlog task, held by an agent, to queued. Audited. Needs empire:manage.",
+        "tags": [
+          "tasks"
+        ],
+        "summary": "Start a task",
+        "parameters": [
+          {
+            "description": "Task ID",
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-internal_module_task_TaskResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-any"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No empire:manage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-any"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-any"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ILLEGAL_TRANSITION: the task is not startable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-any"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-any"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tasks/{id}/unstart": {
+      "post": {
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "Moves a queued task back to the backlog. Audited. Needs empire:manage.",
+        "tags": [
+          "tasks"
+        ],
+        "summary": "Move a task back",
+        "parameters": [
+          {
+            "description": "Task ID",
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-internal_module_task_TaskResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-any"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No empire:manage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-any"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-any"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ILLEGAL_TRANSITION: the task is not queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-any"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/response.BaseResponse-any"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "servers": [
@@ -1478,6 +1990,53 @@
           }
         }
       },
+      "internal_module_task.AuditEventResponse": {
+        "type": "object",
+        "required": [
+          "action",
+          "actor_id",
+          "actor_kind",
+          "created_at",
+          "data"
+        ],
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "actor_id": {
+            "type": "string"
+          },
+          "actor_kind": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "machine",
+              "server"
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        }
+      },
+      "internal_module_task.AuditResponse": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/internal_module_task.AuditEventResponse"
+            }
+          }
+        }
+      },
       "internal_module_task.BoardResponse": {
         "type": "object",
         "required": [
@@ -1495,12 +2054,74 @@
       "internal_module_task.CardResponse": {
         "type": "object",
         "required": [
+          "actions",
+          "created_at",
+          "held_by",
           "id",
+          "priority",
+          "project_id",
+          "project_name",
+          "repository",
+          "status",
           "title"
         ],
         "properties": {
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "start",
+                "unstart",
+                "cancel"
+              ]
+            }
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "held_by": {
+            "type": "string",
+            "enum": [
+              "agent",
+              "owner"
+            ]
+          },
           "id": {
             "type": "string"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "low",
+              "normal",
+              "high"
+            ]
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "project_name": {
+            "type": "string"
+          },
+          "repository": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "backlog",
+              "queued",
+              "running",
+              "checking",
+              "reviewing",
+              "pr_open",
+              "awaiting_merge",
+              "blocked",
+              "failed",
+              "done",
+              "cancelled"
+            ]
           },
           "title": {
             "type": "string"
@@ -1529,6 +2150,125 @@
               "waiting_for_you",
               "done"
             ]
+          }
+        }
+      },
+      "internal_module_task.CreateTaskRequest": {
+        "type": "object",
+        "required": [
+          "brief",
+          "project_id",
+          "repository_id",
+          "title"
+        ],
+        "properties": {
+          "brief": {
+            "description": "Brief is plain text: shown as text, never as HTML.",
+            "type": "string",
+            "maxLength": 50000
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "low",
+              "normal",
+              "high"
+            ]
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "repository_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "internal_module_task.TaskResponse": {
+        "type": "object",
+        "required": [
+          "actions",
+          "brief",
+          "created_at",
+          "held_by",
+          "id",
+          "priority",
+          "project_id",
+          "repository_id",
+          "status",
+          "title",
+          "updated_at",
+          "version"
+        ],
+        "properties": {
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "start",
+                "unstart",
+                "cancel"
+              ]
+            }
+          },
+          "brief": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "held_by": {
+            "type": "string",
+            "enum": [
+              "agent",
+              "owner"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "low",
+              "normal",
+              "high"
+            ]
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "repository_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "backlog",
+              "queued",
+              "running",
+              "checking",
+              "reviewing",
+              "pr_open",
+              "awaiting_merge",
+              "blocked",
+              "failed",
+              "done",
+              "cancelled"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
           }
         }
       },
@@ -1725,6 +2465,27 @@
           }
         }
       },
+      "response.BaseResponse-internal_module_task_AuditResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/internal_module_task.AuditResponse"
+          },
+          "error": {},
+          "message": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string"
+          },
+          "trace_id": {
+            "type": "string"
+          }
+        }
+      },
       "response.BaseResponse-internal_module_task_BoardResponse": {
         "type": "object",
         "properties": {
@@ -1733,6 +2494,27 @@
           },
           "data": {
             "$ref": "#/components/schemas/internal_module_task.BoardResponse"
+          },
+          "error": {},
+          "message": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string"
+          },
+          "trace_id": {
+            "type": "string"
+          }
+        }
+      },
+      "response.BaseResponse-internal_module_task_TaskResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/internal_module_task.TaskResponse"
           },
           "error": {},
           "message": {

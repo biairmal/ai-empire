@@ -40,7 +40,7 @@ type Module interface {
 func buildModules(cfg *Config, deps *Deps) []Module {
 	cred := credential.New(cfg.Modules.Credential, credential.Deps{DB: deps.DB, V: deps.V, Tracer: deps.Tracer})
 	return []Module{
-		task.New(),
+		task.New(task.Deps{DB: deps.DB, V: deps.V, Tracer: deps.Tracer}),
 		project.New(cfg.Modules.Project, project.Deps{
 			DB: deps.DB, V: deps.V, Tracer: deps.Tracer, Tokens: cred.Service(), Access: github.NewClient(),
 			Credentials: cred.Service(),

@@ -46,6 +46,8 @@ export const queryKeys = {
   // Business modules add one key family each, named after the module.
   board: {
     all: ["board"] as const,
+    ofProject: (projectId: string | undefined) =>
+      ["board", projectId ?? "all"] as const,
   },
   clients: {
     all: ["clients"] as const,
@@ -55,6 +57,11 @@ export const queryKeys = {
   projects: {
     all: ["projects"] as const,
     list: (params: ListParams) => ["projects", params] as const,
+  },
+  tasks: {
+    all: ["tasks"] as const,
+    detail: (id: string) => ["tasks", id] as const,
+    audit: (id: string) => ["tasks", id, "audit"] as const,
   },
   credentials: {
     all: ["credentials"] as const,
@@ -81,6 +88,7 @@ export const staleTimes = {
   adminTenants: 30 * SECOND,
   adminRoleTemplates: 30 * SECOND,
   board: 0,
+  tasks: 0,
   clients: 30 * SECOND,
   projects: 30 * SECOND,
   credentials: 30 * SECOND,
