@@ -17,6 +17,8 @@ type Deps struct {
 	// can read a repository.
 	Tokens Tokens
 	Access AccessChecker
+	// Credentials checks a project's default model credential.
+	Credentials ModelCredentials
 }
 
 // Module is the project feature boundary: clients and projects.
@@ -25,8 +27,9 @@ type Module struct {
 }
 
 // New builds repository → service → handler from the modules.project block.
-func New(cfg Config, deps Deps) *Module {
-	return &Module{h: NewHandler(cfg, NewService(deps.DB, deps.Tracer, deps.Tokens, deps.Access), deps.V)}
+func New(cfg Config, deps Deps) *Module { //nolint:gocritic // one options struct, built once at startup
+	svc := NewService(deps.DB, deps.Tracer, deps.Tokens, deps.Access, deps.Credentials)
+	return &Module{h: NewHandler(cfg, svc, deps.V)}
 }
 
 // Register mounts /v1/clients, /v1/projects and /v1/repositories.

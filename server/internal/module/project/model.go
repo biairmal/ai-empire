@@ -46,6 +46,7 @@ type Project struct {
 	StartMode             StartMode
 	MergeApprovalRequired bool
 	MaxAttempts           int
+	ModelCredentialID     *uuid.UUID
 	Version               int
 	CreatedAt             time.Time
 	UpdatedAt             time.Time
@@ -96,6 +97,7 @@ type Patch struct {
 	StartMode             *StartMode `json:"start_mode,omitempty"`
 	MergeApprovalRequired *bool      `json:"merge_approval_required,omitempty"`
 	MaxAttempts           *int       `json:"max_attempts,omitempty"`
+	ModelCredentialID     *uuid.UUID `json:"model_credential_id,omitempty"`
 }
 
 // without returns p minus the fields that already hold their value in cur.
@@ -112,6 +114,9 @@ func (p *Patch) without(cur *Project) *Patch {
 	}
 	if p.MaxAttempts != nil && *p.MaxAttempts != cur.MaxAttempts {
 		out.MaxAttempts = p.MaxAttempts
+	}
+	if p.ModelCredentialID != nil && (cur.ModelCredentialID == nil || *p.ModelCredentialID != *cur.ModelCredentialID) {
+		out.ModelCredentialID = p.ModelCredentialID
 	}
 	return out
 }

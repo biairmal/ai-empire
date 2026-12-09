@@ -44,14 +44,20 @@ export function expiryState(
 
 const empireApi = createServiceClient<paths>("/api/empire");
 
-/** Every stored credential, without values, by project id. */
+/** Every project-scoped GitHub token, without values, by project id. */
 export function useGitHubTokens() {
   return useQuery({
     queryKey: queryKeys.credentials.all,
     queryFn: () => unwrap(empireApi.GET("/credentials")),
     staleTime: staleTimes.credentials,
-    // Every credential is a GitHub token so far; filter by kind once others exist.
-    select: (rows) => new Map(rows.map((c) => [c.project_id, c])),
+    select: (rows) =>
+      new Map(
+        rows.flatMap((c) =>
+          c.kind === "github_token" && c.project_id
+            ? [[c.project_id, c] as const]
+            : [],
+        ),
+      ),
   });
 }
 

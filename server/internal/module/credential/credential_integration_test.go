@@ -82,7 +82,7 @@ func TestStoredTokenIsEncryptedAndNeverReturned(t *testing.T) {
 		map[string]any{"project_id": project, "kind": "github_token", "value": " " + token + " ", "expires_at": expires},
 		nil)
 	if r.Status != http.StatusCreated || r.Data.Last4 != "wxyz" || r.Data.ExpiresAt == nil ||
-		!r.Data.ExpiresAt.Equal(expires) || r.Data.ProjectID != project {
+		!r.Data.ExpiresAt.Equal(expires) || r.Data.ProjectID == nil || *r.Data.ProjectID != project {
 		t.Fatalf("store = %d %s; want 201 with last4 wxyz and the expiry", r.Status, r.Raw)
 	}
 	list := testkit.Do[[]credential.CredentialResponse](t, srv, http.MethodGet, "/v1/credentials", nil, nil)
@@ -188,5 +188,107 @@ func TestAnotherTenantSeesNoCredential(t *testing.T) {
 	}
 	if _, err := m.Service().GitHubToken(ownerCtx(uuid.New()), uuid.MustParse(project)); err == nil {
 		t.Error("other tenant read the token, want not found")
+	}
+}
+
+// newClient inserts a client in tenant, and newClientProject a project under it.
+func newClient(t *testing.T, db *sqlkit.DB, tenant uuid.UUID) string {
+	t.Helper()
+	var id string
+	err := db.Leader().QueryRowContext(context.Background(),
+		`INSERT INTO client (tenant_id, created_by, name) VALUES ($1, $2, 'Acme') RETURNING id`,
+		tenant, ownerID).Scan(&id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return id
+}
+
+func newClientProject(t *testing.T, db *sqlkit.DB, tenant uuid.UUID, client string) string {
+	t.Helper()
+	var id string
+	err := db.Leader().QueryRowContext(context.Background(),
+		`INSERT INTO project (tenant_id, created_by, client_id, name, start_mode, merge_approval_required, max_attempts)
+		 VALUES ($1, $2, $3, 'Site', 'manual', true, 3) RETURNING id`, tenant, ownerID, client).Scan(&id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return id
+}
+
+func TestCredentialScopeRules(t *testing.T) {
+	db := testkit.Postgres(t)
+	srv, _ := serveAs(t, db, ownerTenant)
+	personal := newProject(t, db, ownerTenant)
+	client := newClient(t, db, ownerTenant)
+	clientProject := newClientProject(t, db, ownerTenant, client)
+	theirClient := newClient(t, db, uuid.New())
+	const key = "sk-ant-api03-keyvalue1"
+	tests := []struct {
+		name string
+		body map[string]any
+		want int
+	}{
+		{"subscription on a personal project", map[string]any{"project_id": personal, "kind": "model_subscription"}, 201},
+		{"subscription for the tenant", map[string]any{"kind": "model_subscription"}, 201},
+		{"api key on a project", map[string]any{"project_id": personal, "kind": "model_api_key"}, 201},
+		{"api key on a client project", map[string]any{"project_id": clientProject, "kind": "model_api_key"}, 201},
+		{"api key on a client", map[string]any{"client_id": client, "kind": "model_api_key"}, 201},
+		{"github token on a client", map[string]any{"client_id": client, "kind": "github_token"}, 201},
+		{
+			"subscription on a project with a client",
+			map[string]any{"project_id": clientProject, "kind": "model_subscription"},
+			400,
+		},
+		{"subscription on a client", map[string]any{"client_id": client, "kind": "model_subscription"}, 400},
+		{"api key for the tenant", map[string]any{"kind": "model_api_key"}, 400},
+		{"github token for the tenant", map[string]any{"kind": "github_token"}, 400},
+		{
+			"project and client together",
+			map[string]any{"project_id": personal, "client_id": client, "kind": "model_api_key"},
+			400,
+		},
+		{"another tenant's client", map[string]any{"client_id": theirClient, "kind": "model_api_key"}, 400},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tt.body["value"] = key
+			r := testkit.Do[any](t, srv, http.MethodPost, "/v1/credentials", tt.body, nil)
+			if r.Status != tt.want {
+				t.Fatalf("status = %d, want %d: %s", r.Status, tt.want, r.Raw)
+			}
+			if tt.want == 400 && !strings.Contains(string(r.Raw), "fields") {
+				t.Errorf("refusal names no field: %s", r.Raw)
+			}
+		})
+	}
+}
+
+func TestSubscriptionOnAClientIsRefusedByTheDatabaseToo(t *testing.T) {
+	db := testkit.Postgres(t)
+	client := newClient(t, db, ownerTenant)
+	_, err := db.Leader().ExecContext(context.Background(),
+		`INSERT INTO credential (tenant_id, created_by, client_id, kind, value, last4)
+		 VALUES ($1, $2, $3, 'model_subscription', 'x', 'x')`, ownerTenant, ownerID, client)
+	if err == nil {
+		t.Fatal("database accepted a client-scoped subscription")
+	}
+}
+
+func TestProjectUsesItsClientsGitHubToken(t *testing.T) {
+	db := testkit.Postgres(t)
+	srv, m := serveAs(t, db, ownerTenant)
+	client := newClient(t, db, ownerTenant)
+	project := newClientProject(t, db, ownerTenant, client)
+	ctx, id := ownerCtx(ownerTenant), uuid.MustParse(project)
+	testkit.Do[any](t, srv, http.MethodPost, "/v1/credentials",
+		map[string]any{"client_id": client, "kind": "github_token", "value": "github_pat_client0000"}, nil)
+	if got, err := m.Service().GitHubToken(ctx, id); err != nil || got != "github_pat_client0000" {
+		t.Fatalf("token = %q, %v; want the client's", got, err)
+	}
+	testkit.Do[any](t, srv, http.MethodPost, "/v1/credentials",
+		map[string]any{"project_id": project, "kind": "github_token", "value": "github_pat_project000"}, nil)
+	if got, err := m.Service().GitHubToken(ctx, id); err != nil || got != "github_pat_project000" {
+		t.Fatalf("token = %q, %v; want the project's own first", got, err)
 	}
 }
