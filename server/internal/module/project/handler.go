@@ -300,6 +300,10 @@ func (h *Handler) updateProject(r *http.Request) (any, error) {
 		mode := StartMode(*in.StartMode)
 		patch.StartMode = &mode
 	}
+	if in.ModelCredentialID != nil {
+		id := uuid.MustParse(*in.ModelCredentialID) // validated as a UUID above
+		patch.ModelCredentialID = &id
+	}
 	p, err := h.svc.UpdateProject(r.Context(), id, version, patch)
 	if err != nil {
 		return nil, err

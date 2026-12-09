@@ -405,7 +405,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Encrypts and stores a project's GitHub token, replacing the one it had. The value is never\nreturned: only its last four characters and expiry. Audited. Needs empire:manage.",
+                "description": "Encrypts and stores a GitHub token, model API key or subscription token for a project or a client\n(a subscription: a project with no client, or no scope for the whole tenant). A GitHub token replaces\nthe one it had. The value is never returned: only its last four characters and expiry. Audited.\nNeeds empire:manage.",
                 "consumes": [
                     "application/json"
                 ],
@@ -429,7 +429,7 @@ const docTemplate = `{
                 ],
                 "responses": {
                     "200": {
-                        "description": "Replaced the earlier token",
+                        "description": "Replaced the earlier GitHub token",
                         "schema": {
                             "$ref": "#/definitions/response.BaseResponse-internal_module_credential_CredentialResponse"
                         }
@@ -441,7 +441,7 @@ const docTemplate = `{
                         }
                     },
                     "400": {
-                        "description": "Invalid body, validation error or unknown project",
+                        "description": "Invalid body, unknown project or client, bad scope",
                         "schema": {
                             "$ref": "#/definitions/response.BaseResponse-any"
                         }
@@ -1251,11 +1251,13 @@ const docTemplate = `{
                 "id",
                 "kind",
                 "last4",
-                "project_id",
                 "updated_at",
                 "version"
             ],
             "properties": {
+                "client_id": {
+                    "type": "string"
+                },
                 "created_at": {
                     "type": "string"
                 },
@@ -1268,7 +1270,9 @@ const docTemplate = `{
                 "kind": {
                     "type": "string",
                     "enum": [
-                        "github_token"
+                        "github_token",
+                        "model_subscription",
+                        "model_api_key"
                     ]
                 },
                 "last4": {
@@ -1289,17 +1293,21 @@ const docTemplate = `{
             "type": "object",
             "required": [
                 "kind",
-                "project_id",
                 "value"
             ],
             "properties": {
+                "client_id": {
+                    "type": "string"
+                },
                 "expires_at": {
                     "type": "string"
                 },
                 "kind": {
                     "type": "string",
                     "enum": [
-                        "github_token"
+                        "github_token",
+                        "model_subscription",
+                        "model_api_key"
                     ]
                 },
                 "project_id": {
@@ -1500,6 +1508,9 @@ const docTemplate = `{
                 "merge_approval_required": {
                     "type": "boolean"
                 },
+                "model_credential_id": {
+                    "type": "string"
+                },
                 "name": {
                     "type": "string"
                 },
@@ -1574,6 +1585,10 @@ const docTemplate = `{
                 },
                 "merge_approval_required": {
                     "type": "boolean"
+                },
+                "model_credential_id": {
+                    "description": "ModelCredentialID sets the default model credential: the project's own, its\nclient's, or for a project with no client a tenant subscription.",
+                    "type": "string"
                 },
                 "name": {
                     "type": "string",

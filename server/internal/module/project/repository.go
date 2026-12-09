@@ -32,8 +32,8 @@ func NewRepository(db *sqlkit.DB) *Repository {
 
 const (
 	clientColumns  = `id, tenant_id, name, version, created_at, updated_at`
-	projectColumns = `id, tenant_id, client_id, name, start_mode, merge_approval_required, max_attempts, version,
-		created_at, updated_at`
+	projectColumns = `id, tenant_id, client_id, name, start_mode, merge_approval_required, max_attempts,
+		model_credential_id, version, created_at, updated_at`
 )
 
 type scanner interface{ Scan(dest ...any) error }
@@ -112,6 +112,9 @@ func (r *Repository) UpdateProject(ctx context.Context, id uuid.UUID, version in
 	}
 	if p.MaxAttempts != nil {
 		add("max_attempts", *p.MaxAttempts)
+	}
+	if p.ModelCredentialID != nil {
+		add("model_credential_id", *p.ModelCredentialID)
 	}
 	return updateRow(ctx, r.db, "project", projectColumns, id, version, cols, vals, scanProject)
 }
@@ -210,7 +213,7 @@ func scanClient(row scanner) (*Client, error) {
 func scanProject(row scanner) (*Project, error) {
 	var p Project
 	err := row.Scan(&p.ID, &p.TenantID, &p.ClientID, &p.Name, &p.StartMode, &p.MergeApprovalRequired, &p.MaxAttempts,
-		&p.Version, &p.CreatedAt, &p.UpdatedAt)
+		&p.ModelCredentialID, &p.Version, &p.CreatedAt, &p.UpdatedAt)
 	return &p, scanErr(err, "project")
 }
 

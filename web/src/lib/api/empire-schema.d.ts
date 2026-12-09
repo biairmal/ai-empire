@@ -464,8 +464,10 @@ export interface paths {
         put?: never;
         /**
          * Store a credential
-         * @description Encrypts and stores a project's GitHub token, replacing the one it had. The value is never
-         *     returned: only its last four characters and expiry. Audited. Needs empire:manage.
+         * @description Encrypts and stores a GitHub token, model API key or subscription token for a project or a client
+         *     (a subscription: a project with no client, or no scope for the whole tenant). A GitHub token replaces
+         *     the one it had. The value is never returned: only its last four characters and expiry. Audited.
+         *     Needs empire:manage.
          */
         post: {
             parameters: {
@@ -481,7 +483,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Replaced the earlier token */
+                /** @description Replaced the earlier GitHub token */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -499,7 +501,7 @@ export interface paths {
                         "application/json": components["schemas"]["response.BaseResponse-internal_module_credential_CredentialResponse"];
                     };
                 };
-                /** @description Invalid body, validation error or unknown project */
+                /** @description Invalid body, unknown project or client, bad scope */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -1515,21 +1517,23 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         "internal_module_credential.CredentialResponse": {
+            client_id?: string;
             created_at: string;
             expires_at?: string;
             id: string;
             /** @enum {string} */
-            kind: "github_token";
+            kind: "github_token" | "model_subscription" | "model_api_key";
             last4: string;
-            project_id: string;
+            project_id?: string;
             updated_at: string;
             version: number;
         };
         "internal_module_credential.StoreRequest": {
+            client_id?: string;
             expires_at?: string;
             /** @enum {string} */
-            kind: "github_token";
-            project_id: string;
+            kind: "github_token" | "model_subscription" | "model_api_key";
+            project_id?: string;
             value: string;
         };
         "internal_module_project.ClientPageResponse": {
@@ -1582,6 +1586,7 @@ export interface components {
             id: string;
             max_attempts: number;
             merge_approval_required: boolean;
+            model_credential_id?: string;
             name: string;
             /** @enum {string} */
             start_mode: "automatic" | "manual";
@@ -1603,6 +1608,11 @@ export interface components {
         "internal_module_project.UpdateProjectRequest": {
             max_attempts?: number;
             merge_approval_required?: boolean;
+            /**
+             * @description ModelCredentialID sets the default model credential: the project's own, its
+             *     client's, or for a project with no client a tenant subscription.
+             */
+            model_credential_id?: string;
             name?: string;
             /** @enum {string} */
             start_mode?: "automatic" | "manual";
