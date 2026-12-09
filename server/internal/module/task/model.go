@@ -16,7 +16,7 @@ const (
 	PriorityHigh   Priority = "high"
 )
 
-// Task is one task row, without the fields later tickets add to the API.
+// Task is one task row: the columns the API shows.
 type Task struct {
 	ID           uuid.UUID
 	TenantID     uuid.UUID
@@ -66,8 +66,8 @@ func Column(s Status) string {
 	return ""
 }
 
-// ownerEvents are the actions the owner can take through the API in this
-// ticket; later tickets add resume, take over and mark ready.
+// ownerEvents are the actions the owner can take through the API; the other owner events (resume, take over,
+// mark ready) are not exposed yet.
 var ownerEvents = []Event{EventStart, EventUnstart, EventCancel}
 
 // Actions are the owner events allowed in s now, so the server and the web app

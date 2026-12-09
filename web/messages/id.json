@@ -1157,6 +1157,11 @@
       "titleTooLong": "Judul maksimal {max} karakter.",
       "briefRequired": "Tulis brief.",
       "briefTooLong": "Brief maksimal {max} karakter."
+    },
+    "actors": {
+      "owner": "Anda",
+      "machine": "mesin",
+      "server": "server"
     }
   }
 }

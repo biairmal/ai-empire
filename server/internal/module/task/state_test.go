@@ -56,7 +56,7 @@ var allowed = []struct {
 	{StatusFailed, "", EventCancel, StatusCancelled, "", ""},
 }
 
-// TestTransitionTable (S3): every allowed (status, holder, event) succeeds with
+// TestTransitionTable: every allowed (status, holder, event) succeeds with
 // the right result, and every other combination is refused.
 func TestTransitionTable(t *testing.T) {
 	for _, from := range Statuses {

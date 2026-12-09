@@ -132,7 +132,7 @@ describe("TaskScreen", () => {
                 actor_kind: "owner",
                 actor_id: "x",
                 action: "status_changed",
-                data: { from: "backlog", to: "<b>queued</b>" },
+                data: { from: "backlog", to: "queued" },
                 created_at: card.created_at,
               },
             ],
@@ -144,7 +144,7 @@ describe("TaskScreen", () => {
     expect(await screen.findByText(evil)).toBeInTheDocument();
     expect(container.querySelector("img, script, b")).toBeNull();
     expect(
-      await screen.findByText(/Moved from backlog to <b>queued<\/b>/),
+      await screen.findByText("Moved from In the backlog to Queued"),
     ).toBeInTheDocument();
   });
 });

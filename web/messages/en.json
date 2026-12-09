@@ -1157,6 +1157,11 @@
       "titleTooLong": "Keep the title under {max} characters.",
       "briefRequired": "Write a brief.",
       "briefTooLong": "Keep the brief under {max} characters."
+    },
+    "actors": {
+      "owner": "you",
+      "machine": "a machine",
+      "server": "the server"
     }
   }
 }

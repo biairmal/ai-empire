@@ -12,6 +12,20 @@ import type { TaskAction } from "@/features/board/types";
 import { useTaskAction } from "@/features/board/use-board";
 import { useTask, useTaskAudit } from "@/features/board/use-tasks";
 
+const STATUSES = [
+  "backlog",
+  "queued",
+  "running",
+  "checking",
+  "reviewing",
+  "pr_open",
+  "awaiting_merge",
+  "blocked",
+  "failed",
+  "done",
+  "cancelled",
+] as const;
+
 /**
  * A task: status, brief, the actions allowed now and its audit log. The brief
  * and every audit value are React text, so AI-written content can never run as
@@ -25,6 +39,11 @@ export function TaskScreen({ id }: { id: string }) {
   const audit = useTaskAudit(id);
   const act = useTaskAction();
   const [confirmCancel, setConfirmCancel] = useState(false);
+  // Audit data is free-form JSON: only a known status is shown, by its label.
+  const statusLabel = (value: unknown) => {
+    const status = STATUSES.find((s) => s === value);
+    return status ? t(`status.${status}`) : "";
+  };
 
   if (task.isPending) {
     return <PageSkeleton />;
@@ -100,7 +119,12 @@ export function TaskScreen({ id }: { id: string }) {
         <dt className="text-faint">{t("heldBy")}</dt>
         <dd>{t(`holders.${data.held_by}`)}</dd>
         <dt className="text-faint">{t("created")}</dt>
-        <dd>{format.dateTime(new Date(data.created_at), "short")}</dd>
+        <dd>
+          {format.dateTime(new Date(data.created_at), {
+            dateStyle: "medium",
+            timeStyle: "short",
+          })}
+        </dd>
       </dl>
       <section className="flex flex-col gap-2">
         <h2 className="text-section font-medium">{t("brief")}</h2>
@@ -123,15 +147,18 @@ export function TaskScreen({ id }: { id: string }) {
                 <span className="font-medium">
                   {event.action === "status_changed"
                     ? t("statusChanged", {
-                        from: text(event.data.from),
-                        to: text(event.data.to),
+                        from: statusLabel(event.data.from),
+                        to: statusLabel(event.data.to),
                       })
                     : t("createdEvent")}
                 </span>
                 <span className="block text-small text-faint">
-                  {t("by", { actor: event.actor_kind })}
+                  {t("by", { actor: t(`actors.${event.actor_kind}`) })}
                   <time className="block" dateTime={event.created_at}>
-                    {format.dateTime(new Date(event.created_at), "short")}
+                    {format.dateTime(new Date(event.created_at), {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })}
                   </time>
                 </span>
               </li>
@@ -153,9 +180,4 @@ export function TaskScreen({ id }: { id: string }) {
       />
     </div>
   );
-}
-
-/** An audit value as text; the data is free-form JSON. */
-function text(value: unknown): string {
-  return typeof value === "string" ? value : "";
 }

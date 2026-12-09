@@ -232,3 +232,55 @@ func TestAuditRowsCannotBeAltered(t *testing.T) {
 		}
 	}
 }
+
+func TestRacingActionsHaveOneWinner(t *testing.T) {
+	db := testkit.Postgres(t)
+	srv := serveAs(t, db, ownerTenant)
+	p, r := seed(t, db, "manual")
+	id := create(t, srv, p, r).Data.ID
+
+	const racers = 6
+	codes := make(chan int, racers)
+	for range racers {
+		go func() { codes <- act(t, srv, id, "start").Status }()
+	}
+	ok, conflict := 0, 0
+	for range racers {
+		switch <-codes {
+		case http.StatusOK:
+			ok++
+		case http.StatusConflict:
+			conflict++
+		}
+	}
+	if ok != 1 || conflict != racers-1 {
+		t.Errorf("start x%d: %d ok, %d conflict; want one winner", racers, ok, conflict)
+	}
+	a := testkit.Do[task.AuditResponse](t, srv, http.MethodGet, "/v1/tasks/"+id+"/audit", nil, nil)
+	if len(a.Data.Items) != 2 {
+		t.Errorf("audit rows = %d, want created and one status change", len(a.Data.Items))
+	}
+}
+
+func TestBoardKeepsOldOpenTasksBehindManyDone(t *testing.T) {
+	db := testkit.Postgres(t)
+	srv := serveAs(t, db, ownerTenant)
+	p, r := seed(t, db, "manual")
+	old := create(t, srv, p, r)
+	for range 60 {
+		d := create(t, srv, p, r)
+		q := `UPDATE task SET status = 'done' WHERE id = $1`
+		if _, err := db.Leader().ExecContext(context.Background(), q, d.Data.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	b := testkit.Do[task.BoardResponse](t, srv, http.MethodGet, "/v1/board", nil, nil)
+	got := map[string]int{}
+	for _, c := range b.Data.Columns {
+		got[c.Key] = len(c.Cards)
+	}
+	if got["backlog"] != 1 || got["done"] != 50 {
+		t.Errorf("board = %v; want the old backlog task and 50 done", got)
+	}
+	_ = old
+}

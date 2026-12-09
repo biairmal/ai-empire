@@ -112,10 +112,8 @@ func (r *Repository) SetState(ctx context.Context, id uuid.UUID, s State) (*Task
 		id, tenant, s.Status, s.HeldBy, s.RunMode))
 }
 
-// boardLimit caps the cards on the board.
-//
-// shortcut: the board loads the newest 500 tasks; page or window the done column when an owner has more.
-const boardLimit = 500
+// doneOnBoard caps the done column, which only grows; every other column shows all its tasks.
+const doneOnBoard = 50
 
 // Board returns the newest tasks that are not cancelled, with their project
 // and repository, optionally only those of one project.
@@ -131,7 +129,10 @@ func (r *Repository) Board(ctx context.Context, projectID *uuid.UUID) ([]*Card, 
 		 JOIN project p ON p.id = t.project_id AND p.tenant_id = t.tenant_id
 		 JOIN repository r ON r.id = t.repository_id AND r.tenant_id = t.tenant_id
 		 WHERE t.tenant_id = $1 AND t.status <> 'cancelled' AND ($2::uuid IS NULL OR t.project_id = $2)
-		 ORDER BY t.created_at DESC, t.id LIMIT $3`, tenant, projectID, boardLimit)
+		   AND (t.status <> 'done' OR t.id IN (
+		       SELECT d.id FROM task d WHERE d.tenant_id = $1 AND d.status = 'done'
+		       AND ($2::uuid IS NULL OR d.project_id = $2) ORDER BY d.updated_at DESC LIMIT $3))
+		 ORDER BY t.created_at DESC, t.id`, tenant, projectID, doneOnBoard)
 	if err != nil {
 		return nil, errorz.Wrap(err).WithCode(errorz.CodeInternal).WithMessage("task: board")
 	}
