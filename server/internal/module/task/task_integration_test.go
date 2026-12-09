@@ -191,7 +191,7 @@ func TestBoardColumnsAndProjectFilter(t *testing.T) {
 	create(t, srv, p2, r2)      // queued
 	gone := create(t, srv, p1, r1)
 	act(t, srv, gone.Data.ID, "cancel")
-	// A running task is "in progress"; no API moves it there yet.
+	// A blocked task is "waiting for you"; no API blocks a task yet.
 	if _, err := db.Leader().ExecContext(context.Background(),
 		`UPDATE task SET status = 'blocked' WHERE id = $1`, a.Data.ID); err != nil {
 		t.Fatal(err)

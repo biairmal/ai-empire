@@ -1707,7 +1707,20 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "status": {
-                    "type": "string"
+                    "type": "string",
+                    "enum": [
+                        "backlog",
+                        "queued",
+                        "running",
+                        "checking",
+                        "reviewing",
+                        "pr_open",
+                        "awaiting_merge",
+                        "blocked",
+                        "failed",
+                        "done",
+                        "cancelled"
+                    ]
                 },
                 "title": {
                     "type": "string"

@@ -25,7 +25,7 @@ import { useProjectChoices } from "@/features/board/use-tasks";
 
 const ALL = "all";
 
-/** The column a card is dropped on: backlog starts a task, queued moves it back. */
+/** The column a card is dropped on: queued starts a task, backlog moves it back. */
 function dropAction(card: BoardCard, target: ColumnKey) {
   if (target === "queued" && card.actions.includes("start")) {
     return "start";
@@ -207,7 +207,10 @@ function TaskCard({
   return (
     <li
       draggable={movable}
-      onDragStart={() => {
+      onDragStart={(event) => {
+        // Firefox starts no drag unless data is set.
+        event.dataTransfer.setData("text/plain", card.id);
+        event.dataTransfer.effectAllowed = "move";
         onDragCard(card);
       }}
       onDragEnd={() => {

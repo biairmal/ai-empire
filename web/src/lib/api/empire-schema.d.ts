@@ -1634,7 +1634,8 @@ export interface components {
             project_id: string;
             project_name: string;
             repository: string;
-            status: string;
+            /** @enum {string} */
+            status: "backlog" | "queued" | "running" | "checking" | "reviewing" | "pr_open" | "awaiting_merge" | "blocked" | "failed" | "done" | "cancelled";
             title: string;
         };
         "internal_module_task.ColumnResponse": {

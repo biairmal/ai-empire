@@ -86,7 +86,7 @@ type ColumnResponse struct {
 type CardResponse struct {
 	ID          string    `json:"id" validate:"required"`
 	Title       string    `json:"title" validate:"required"`
-	Status      string    `json:"status" validate:"required"`
+	Status      string    `json:"status" validate:"required" enums:"backlog,queued,running,checking,reviewing,pr_open,awaiting_merge,blocked,failed,done,cancelled"` //nolint:lll // the enum list is one tag
 	Priority    string    `json:"priority" validate:"required" enums:"low,normal,high"`
 	HeldBy      string    `json:"held_by" validate:"required" enums:"agent,owner"`
 	ProjectID   string    `json:"project_id" validate:"required"`
