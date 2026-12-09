@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/url"
 	"strings"
+	"time"
 
 	"github.com/biairmal/go-sdk/lib/common/dto"
 	"github.com/biairmal/go-sdk/lib/errorz"
@@ -150,12 +151,15 @@ func (s *Service) UpdateProject(ctx context.Context, id uuid.UUID, version int, 
 // model_credential_id.
 func (s *Service) checkModelCredential(ctx context.Context, p *Project, id uuid.UUID) error {
 	const field = "model_credential_id"
-	kind, projectID, clientID, err := s.creds.CredentialScope(ctx, id)
+	kind, projectID, clientID, expiresAt, err := s.creds.CredentialScope(ctx, id)
 	if errors.Is(err, errorz.ErrNotFound) {
 		return badField(field, "no such credential")
 	}
 	if err != nil {
 		return err
+	}
+	if expiresAt != nil && !expiresAt.After(time.Now()) {
+		return badField(field, "this credential has expired")
 	}
 	if kind != kindModelSubscription && kind != kindModelAPIKey {
 		return badField(field, "must be a model credential")

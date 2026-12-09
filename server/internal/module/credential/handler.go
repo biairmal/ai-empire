@@ -26,8 +26,8 @@ func (h *Handler) Register(r chi.Router) {
 	r.Get("/", httpx.Handle(h.list))
 }
 
-// store answers POST /v1/credentials: 201 with a new credential, 200 when it
-// replaced the project's earlier one.
+// store answers POST /v1/credentials: 201 with a new credential, 200 when a
+// GitHub token replaced its project's or client's earlier one.
 //
 //	@Summary     Store a credential
 //	@Description Encrypts and stores a GitHub token, model API key or subscription token for a project or a client

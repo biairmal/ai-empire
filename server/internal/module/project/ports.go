@@ -2,6 +2,7 @@ package project
 
 import (
 	"context"
+	"time"
 
 	"github.com/google/uuid"
 )
@@ -21,10 +22,12 @@ const (
 
 // ModelCredentials says whose a credential is. It returns errorz.NotFound
 // when the caller's tenant has no such credential. At most one of projectID
-// and clientID is set; neither means the tenant's. internal/app wires the
-// credential module here.
+// and clientID is set; neither means the tenant's. expiresAt is nil when it
+// never expires. internal/app wires the credential module here.
 type ModelCredentials interface {
-	CredentialScope(ctx context.Context, id uuid.UUID) (kind string, projectID, clientID *uuid.UUID, err error)
+	CredentialScope(
+		ctx context.Context, id uuid.UUID,
+	) (kind string, projectID, clientID *uuid.UUID, expiresAt *time.Time, err error)
 }
 
 // AccessChecker asks GitHub whether token can read the repository at

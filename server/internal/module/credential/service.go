@@ -132,12 +132,12 @@ func badField(field, msg string) error {
 // project module reads it through its ModelCredentials port.
 func (s *Service) CredentialScope(
 	ctx context.Context, id uuid.UUID,
-) (kind string, projectID, clientID *uuid.UUID, err error) {
+) (kind string, projectID, clientID *uuid.UUID, expiresAt *time.Time, err error) {
 	c, err := s.repo.Get(ctx, id)
 	if err != nil {
-		return "", nil, nil, err
+		return "", nil, nil, nil, err
 	}
-	return string(c.Kind), c.ProjectID, c.ClientID, nil
+	return string(c.Kind), c.ProjectID, c.ClientID, c.ExpiresAt, nil
 }
 
 // List returns every credential of the tenant, without values.

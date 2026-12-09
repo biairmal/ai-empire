@@ -24,6 +24,8 @@ ALTER TABLE project ADD CONSTRAINT project_model_credential_fk
     FOREIGN KEY (tenant_id, model_credential_id) REFERENCES credential (tenant_id, id);
 
 -- +goose Down
+-- Rolling back deletes every credential the old schema cannot hold: model
+-- credentials and client or tenant scoped ones, client GitHub tokens included.
 ALTER TABLE project DROP CONSTRAINT project_model_credential_fk;
 ALTER TABLE project DROP COLUMN model_credential_id;
 DROP INDEX credential_client_github_token;
